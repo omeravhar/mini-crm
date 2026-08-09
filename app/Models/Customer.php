@@ -26,6 +26,14 @@ class Customer extends Model
         'notes',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'lead_id' => 'integer',
+            'owner_id' => 'integer',
+        ];
+    }
+
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');

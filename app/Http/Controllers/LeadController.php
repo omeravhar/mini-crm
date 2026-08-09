@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\ProtectedEngineException;
 use App\Mail\LeadFollowUpInviteMail;
 use App\Models\Customer;
 use App\Models\Lead;
 use App\Models\LeadStatus;
 use App\Models\User;
 use App\Notifications\LeadFollowUpScheduledNotification;
+use App\Services\ProtectedEngineService;
 use App\Support\LeadAssignmentNotifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -288,6 +291,54 @@ class LeadController extends Controller
         return back()->with('success', $message);
     }
 
+    public function exportCsv(Request $request)
+    {
+        $this->requireAdmin();
+
+        $filters = $this->leadFilters($request, true);
+        $query = Lead::with(['owner'])->activeRecords();
+        $this->applyLeadFilters($query, $filters, true);
+        $leads = $query->latest()->get();
+
+        $statusLabels = $this->statusLabels();
+        $filename = 'leads-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($leads, $statusLabels) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'מזהה', 'שם פרטי', 'שם משפחה', 'דוא"ל', 'טלפון', 'חברה', 'תפקיד',
+                'מקור', 'קמפיין', 'סוג ליד', 'במה התעניין', 'אחראי', 'סטטוס',
+                'מעקב', 'תאריך כניסה',
+            ]);
+
+            foreach ($leads as $lead) {
+                fputcsv($handle, [
+                    $lead->id,
+                    $lead->first_name,
+                    $lead->last_name,
+                    $lead->email,
+                    $lead->phone,
+                    $lead->company,
+                    $lead->job_title,
+                    $lead->source,
+                    $lead->campaign_display,
+                    $lead->lead_type_label,
+                    $lead->interested_in,
+                    $lead->owner?->name,
+                    $statusLabels[$lead->status] ?? $lead->status,
+                    $lead->formatted_follow_up,
+                    $lead->formatted_entry_at,
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
     public function quickUpdate(Request $request, Lead $lead)
     {
         $this->authorizeLead($lead);
@@ -307,9 +358,7 @@ class LeadController extends Controller
         abort_if(empty($data), 422, 'No lead fields were provided for update.');
 
         if (array_key_exists('status', $data)) {
-            $this->ensureArchiveReasonIsPresent($data['status'], $data['archive_reason'] ?? null);
-            $this->syncClosedAtPayload($data, $lead);
-            $this->syncArchivePayload($data, $lead, $this->user());
+            $this->applyLeadMutationRules($data, $lead, $this->user(), false);
         }
 
         $lead->update($data);
@@ -374,12 +423,21 @@ class LeadController extends Controller
     {
         $user = $this->user();
 
-        abort_unless(
-            $user?->isAdmin()
+        $isAuthorized = $user?->isAdmin()
             || $lead->owner_id === $user?->id
-            || $lead->created_by === $user?->id,
-            403
-        );
+            || $lead->created_by === $user?->id;
+
+        if (! $isAuthorized) {
+            Log::warning('Blocked unauthorized lead access', [
+                'lead_id' => $lead->id,
+                'lead_owner_id' => $lead->owner_id,
+                'lead_created_by' => $lead->created_by,
+                'actor_id' => $user?->id,
+                'actor_role' => $user?->role,
+            ]);
+        }
+
+        abort_unless($isAuthorized, 403);
 
         return $user;
     }
@@ -418,23 +476,7 @@ class LeadController extends Controller
             'visibility' => ['required', Rule::in(self::VISIBILITY)],
         ]);
 
-        $this->ensureArchiveReasonIsPresent($data['status'], $data['archive_reason'] ?? null);
-
-        $data['tags'] = collect(explode(',', (string) ($data['tags_text'] ?? '')))
-            ->map(fn (string $tag) => trim($tag))
-            ->filter()
-            ->values()
-            ->all();
-        unset($data['tags_text']);
-
-        $this->syncClosedAtPayload($data, $lead);
-        $this->syncArchivePayload($data, $lead, $actor);
-
-        $data['lead_type'] = $data['lead_type'] ?? $lead?->lead_type ?? 'new';
-
-        if (empty($data['follow_up'])) {
-            $data['follow_up_time'] = null;
-        }
+        $this->applyLeadMutationRules($data, $lead, $actor);
 
         if ($request->boolean('remove_attachment') && $lead?->attachment_path) {
             Storage::disk('public')->delete($lead->attachment_path);
@@ -465,21 +507,29 @@ class LeadController extends Controller
         ];
     }
 
+    private const LEADS_PAGE_LIMIT = 300;
+
     private function adminIndexData(Request $request): array
     {
         $filters = $this->leadFilters($request, true);
         $query = Lead::with(['owner', 'customer'])
-            ->whereNull('archived_at');
+            ->activeRecords();
         $summaryFilters = array_merge($filters, ['summary_scope' => '']);
-        $summaryQuery = Lead::query()->whereNull('archived_at');
+        $summaryQuery = Lead::query()->activeRecords();
 
         $this->applyLeadFilters($query, $filters, true);
         $this->applyLeadFilters($summaryQuery, $summaryFilters, true);
 
+        $leads = $query->latest()->take(self::LEADS_PAGE_LIMIT)->get();
+        $totalFiltered = (clone $summaryQuery)->count();
+
         return [
-            'leads' => $query->latest()->get(),
+            'leads' => $leads,
+            'leadsShown' => $leads->count(),
+            'leadsTotal' => $totalFiltered,
+            'leadsLimitReached' => $leads->count() >= self::LEADS_PAGE_LIMIT && $totalFiltered > self::LEADS_PAGE_LIMIT,
             'leadSummary' => [
-                'total' => (clone $summaryQuery)->count(),
+                'total' => $totalFiltered,
                 'unassigned' => (clone $summaryQuery)->whereNull('owner_id')->count(),
                 'converted' => (clone $summaryQuery)->whereHas('customer')->count(),
             ],
@@ -496,7 +546,7 @@ class LeadController extends Controller
         $filters = $this->leadFilters($request, false);
         $query = Lead::with(['owner', 'customer'])
             ->where('owner_id', $userId)
-            ->whereNull('archived_at');
+            ->activeRecords();
 
         $this->applyLeadFilters($query, $filters, false);
 
@@ -513,10 +563,30 @@ class LeadController extends Controller
     {
         $isAdmin = $user?->isAdmin() ?? false;
         $filters = $this->leadFilters($request, true);
+
+        if (! Lead::supportsArchivedAtColumn()) {
+            return [
+                'leads' => collect(),
+                'archiveSummary' => [
+                    'total' => 0,
+                    'won' => 0,
+                    'lost' => 0,
+                ],
+                'users' => User::orderBy('name')->get(),
+                'options' => $this->options(),
+                'statusLabels' => $this->statusLabels(),
+                'filters' => $filters,
+                'campaignOptions' => [],
+                'archiveRoute' => route('leads.archive'),
+                'activeLeadsRoute' => route($isAdmin ? 'admin.leads.index' : 'leads.my'),
+                'isAdminArchive' => $isAdmin,
+            ];
+        }
+
         $query = Lead::with(['owner', 'customer', 'creator', 'archiver'])
-            ->whereNotNull('archived_at');
+            ->archivedRecords();
         $summaryFilters = array_merge($filters, ['status' => '']);
-        $summaryQuery = Lead::query()->whereNotNull('archived_at');
+        $summaryQuery = Lead::query()->archivedRecords();
 
         $this->applyLeadFilters($query, $filters, true);
         $this->applyLeadFilters($summaryQuery, $summaryFilters, true);
@@ -554,8 +624,8 @@ class LeadController extends Controller
                         ->orWhere('created_by', $accessibleTo->id);
                 });
             })
-            ->when($archivedOnly, fn (Builder $query) => $query->whereNotNull('archived_at'))
-            ->when(! $archivedOnly, fn (Builder $query) => $query->whereNull('archived_at'))
+            ->when($archivedOnly, fn (Builder $query) => $query->archivedRecords())
+            ->when(! $archivedOnly, fn (Builder $query) => $query->activeRecords())
             ->where(function (Builder $query) {
                 $query
                     ->whereNotNull('external_campaign_name')
@@ -599,31 +669,29 @@ class LeadController extends Controller
     {
         $lead->loadMissing('owner');
 
-        $followUpAt = $lead->follow_up_at;
-        $currentSignature = $this->followUpSignature($lead);
-        $today = Carbon::now(config('app.timezone'))->startOfDay();
-        $isClosedStatus = in_array($lead->status, $this->closedStatuses(), true);
+        $plan = $this->followUpPlan($lead, $previousOwnerId, $previousSignature);
 
-        if ($previousSignature !== null && $previousSignature === $currentSignature && ! $isClosedStatus) {
+        if (($plan['should_skip'] ?? false) === true) {
             return;
         }
 
-        collect([$previousOwnerId, $lead->owner_id])
+        collect((array) ($plan['delete_notification_owner_ids'] ?? []))
             ->filter()
             ->unique()
             ->each(fn (int $ownerId) => $this->deleteLeadFollowUpNotifications($ownerId, $lead->id));
 
-        if ($isClosedStatus) {
+        if (($plan['should_notify_owner'] ?? false) !== true || ! $lead->owner) {
             return;
         }
 
-        if (! $followUpAt || ! $lead->owner || $followUpAt->lt($today)) {
+        $followUpAt = $lead->follow_up_at;
+        if (! $followUpAt) {
             return;
         }
 
         $lead->owner->notify(new LeadFollowUpScheduledNotification($lead, $followUpAt));
 
-        if ($lead->owner->email && $followUpAt->gt(Carbon::now(config('app.timezone')))) {
+        if (($plan['should_queue_mail'] ?? false) === true && $lead->owner->email) {
             Mail::to($lead->owner->email)->queue(
                 new LeadFollowUpInviteMail($lead, $lead->owner, $followUpAt)
             );
@@ -658,8 +726,8 @@ class LeadController extends Controller
             'lead_type' => (string) $request->input('lead_type', ''),
             'owner_id' => $allowOwnerFilter ? (string) $request->input('owner_id', '') : '',
             'campaign' => trim((string) $request->input('campaign', '')),
-            'entry_from' => $this->dateFilterValue($request->input('entry_from')),
-            'entry_to' => $this->dateFilterValue($request->input('entry_to')),
+            'entry_from' => trim((string) $request->input('entry_from', '')),
+            'entry_to' => trim((string) $request->input('entry_to', '')),
             'follow_up_scope' => (string) $request->input('follow_up_scope', ''),
             'summary_scope' => $allowOwnerFilter ? (string) $request->input('summary_scope', '') : '',
         ];
@@ -667,9 +735,13 @@ class LeadController extends Controller
 
     private function applyLeadFilters(Builder $query, array $filters, bool $allowOwnerFilter): void
     {
-        if ($filters['q'] !== '') {
-            $term = '%' . $filters['q'] . '%';
-            $tokens = collect(preg_split('/\s+/', $filters['q']))
+        $plan = $this->leadFilterPlan($filters, $allowOwnerFilter);
+
+        $searchTerm = (string) ($plan['search_term'] ?? '');
+        if ($searchTerm !== '') {
+            $term = '%' . $searchTerm . '%';
+            $tokens = collect((array) ($plan['search_tokens'] ?? []))
+                ->map(fn (mixed $token) => trim((string) $token))
                 ->filter()
                 ->values();
 
@@ -700,43 +772,45 @@ class LeadController extends Controller
             }
         }
 
-        if ($filters['status'] === self::OPEN_STATUS_FILTER) {
-            $query->whereNotIn('status', $this->closedStatuses());
-        } elseif (in_array($filters['status'], $this->statusValues(), true)) {
-            $query->where('status', $filters['status']);
+        if (($plan['status_mode'] ?? null) === 'open') {
+            $query->whereNotIn('status', (array) ($plan['closed_statuses'] ?? []));
+        } elseif (($plan['status_mode'] ?? null) === 'exact') {
+            $query->where('status', (string) ($plan['status_value'] ?? ''));
         }
 
-        if (in_array($filters['priority'], self::PRIORITIES, true)) {
-            $query->where('priority', $filters['priority']);
+        if (($priority = $plan['priority'] ?? null) !== null) {
+            $query->where('priority', (string) $priority);
         }
 
-        if (in_array($filters['lead_type'], self::LEAD_TYPES, true)) {
-            $query->where('lead_type', $filters['lead_type']);
+        if (($leadType = $plan['lead_type'] ?? null) !== null) {
+            $query->where('lead_type', (string) $leadType);
         }
 
-        if ($allowOwnerFilter && $filters['owner_id'] !== '') {
-            if ($filters['owner_id'] === 'unassigned') {
-                $query->whereNull('owner_id');
-            } elseif (ctype_digit($filters['owner_id'])) {
-                $query->where('owner_id', (int) $filters['owner_id']);
-            }
+        if ($allowOwnerFilter && ($plan['owner_mode'] ?? null) === 'unassigned') {
+            $query->whereNull('owner_id');
+        } elseif ($allowOwnerFilter && ($plan['owner_mode'] ?? null) === 'exact' && is_numeric($plan['owner_id'] ?? null)) {
+            $query->where('owner_id', (int) $plan['owner_id']);
         }
 
-        if ($filters['campaign'] !== '') {
-            $query->where(function (Builder $builder) use ($filters) {
+        if (($campaign = $plan['campaign'] ?? null) !== null) {
+            $query->where(function (Builder $builder) use ($campaign) {
                 $builder
-                    ->where('external_campaign_name', $filters['campaign'])
-                    ->orWhere('external_campaign_id', $filters['campaign']);
+                    ->where('external_campaign_name', $campaign)
+                    ->orWhere('external_campaign_id', $campaign);
             });
         }
 
-        if ($filters['entry_from'] !== '' || $filters['entry_to'] !== '') {
-            $this->applyEntryDateFilter($query, $filters['entry_from'], $filters['entry_to']);
+        if (($entryFrom = $plan['entry_from_datetime'] ?? null) !== null) {
+            $query->whereRaw('COALESCE(received_at, created_at) >= ?', [$entryFrom]);
         }
 
-        $today = Carbon::now(config('app.timezone'))->toDateString();
+        if (($entryTo = $plan['entry_to_datetime'] ?? null) !== null) {
+            $query->whereRaw('COALESCE(received_at, created_at) <= ?', [$entryTo]);
+        }
 
-        match ($filters['follow_up_scope']) {
+        $today = (string) ($plan['today'] ?? Carbon::now(config('app.timezone'))->toDateString());
+
+        match ($plan['follow_up_scope'] ?? null) {
             'today' => $query->whereDate('follow_up', $today),
             'upcoming' => $query->whereDate('follow_up', '>', $today),
             'overdue' => $query->whereDate('follow_up', '<', $today),
@@ -744,8 +818,8 @@ class LeadController extends Controller
             default => null,
         };
 
-        if ($allowOwnerFilter && in_array($filters['summary_scope'] ?? '', self::SUMMARY_SCOPES, true)) {
-            match ($filters['summary_scope']) {
+        if ($allowOwnerFilter && ($plan['summary_scope'] ?? null) !== null) {
+            match ($plan['summary_scope']) {
                 'unassigned' => $query->whereNull('owner_id'),
                 'converted' => $query->whereHas('customer'),
                 default => null,
@@ -753,118 +827,134 @@ class LeadController extends Controller
         }
     }
 
-    private function dateFilterValue(mixed $value): string
+    private function applyLeadMutationRules(array &$data, ?Lead $lead = null, ?User $actor = null, bool $includeNormalizedFields = true): void
     {
-        $value = trim((string) $value);
-
-        if ($value === '') {
-            return '';
-        }
-
         try {
-            $date = Carbon::createFromFormat('Y-m-d', $value, self::ENTRY_TIMEZONE);
-        } catch (\Throwable) {
-            return '';
+            $response = $this->protectedEngine()->run('lead_mutation_rules', [
+                'status' => (string) ($data['status'] ?? $lead?->status ?? ''),
+                'archive_reason' => $data['archive_reason'] ?? null,
+                'tags_text' => (string) ($data['tags_text'] ?? ''),
+                'follow_up' => $data['follow_up'] ?? null,
+                'follow_up_time' => $data['follow_up_time'] ?? null,
+                'lead_type' => $data['lead_type'] ?? null,
+                'existing_lead' => $this->existingLeadState($lead),
+                'actor_id' => $actor?->id,
+                'closed_statuses' => $this->closedStatuses(),
+                'archive_reason_required_statuses' => self::ARCHIVE_REASON_REQUIRED_STATUSES,
+                'now' => now()->toIso8601String(),
+            ]);
+        } catch (ProtectedEngineException $exception) {
+            if ($exception->engineCode() === 'archive_reason_required') {
+                throw ValidationException::withMessages([
+                    'archive_reason' => (string) data_get(
+                        $exception->engineResponse(),
+                        'details.message',
+                        'יש למלא סיבה לפני העברת הליד לארכיון.'
+                    ),
+                ]);
+            }
+
+            throw $exception;
         }
 
-        return $date && $date->format('Y-m-d') === $value ? $value : '';
+        $engineData = $response['data'] ?? [];
+        if (! is_array($engineData)) {
+            throw new \RuntimeException('Protected engine returned an invalid lead mutation payload.');
+        }
+
+        if ($includeNormalizedFields) {
+            $data['tags'] = collect((array) ($engineData['tags'] ?? []))
+                ->map(fn (mixed $tag) => trim((string) $tag))
+                ->filter()
+                ->values()
+                ->all();
+            unset($data['tags_text']);
+
+            $data['lead_type'] = (string) ($engineData['lead_type'] ?? ($data['lead_type'] ?? $lead?->lead_type ?? 'new'));
+            $data['follow_up_time'] = $engineData['follow_up_time'] ?? null;
+        }
+
+        $data['closed_at'] = $engineData['closed_at'] ?? null;
+        $data['archived_at'] = $engineData['archived_at'] ?? null;
+        $data['archived_by'] = $engineData['archived_by'] ?? null;
+        $data['archive_reason'] = $engineData['archive_reason'] ?? null;
+        $data = Lead::filterLifecycleAttributes($data);
     }
 
-    private function applyEntryDateFilter(Builder $query, string $from, string $to): void
+    /**
+     * @return array<string, mixed>
+     */
+    private function followUpPlan(Lead $lead, ?int $previousOwnerId = null, ?string $previousSignature = null): array
     {
-        if ($from !== '') {
-            $fromDate = Carbon::createFromFormat('Y-m-d', $from, self::ENTRY_TIMEZONE)
-                ->startOfDay()
-                ->timezone(config('app.timezone'))
-                ->toDateTimeString();
-
-            $query->whereRaw('COALESCE(received_at, created_at) >= ?', [$fromDate]);
-        }
-
-        if ($to !== '') {
-            $toDate = Carbon::createFromFormat('Y-m-d', $to, self::ENTRY_TIMEZONE)
-                ->endOfDay()
-                ->timezone(config('app.timezone'))
-                ->toDateTimeString();
-
-            $query->whereRaw('COALESCE(received_at, created_at) <= ?', [$toDate]);
-        }
-    }
-
-    private function syncClosedAtPayload(array &$data, ?Lead $lead = null): void
-    {
-        $closedStatuses = $this->closedStatuses();
-        $isClosedStatus = in_array($data['status'], $closedStatuses, true);
-        $wasClosedStatus = $lead ? in_array($lead->status, $closedStatuses, true) : false;
-
-        if (! $isClosedStatus) {
-            $data['closed_at'] = null;
-
-            return;
-        }
-
-        if (! $lead || ! $wasClosedStatus) {
-            $data['closed_at'] = now();
-
-            return;
-        }
-
-        if ($lead->closed_at) {
-            $data['closed_at'] = $lead->closed_at;
-
-            return;
-        }
-
-        $data['closed_at'] = now();
-    }
-
-    private function syncArchivePayload(array &$data, ?Lead $lead = null, ?User $actor = null): void
-    {
-        $status = (string) ($data['status'] ?? $lead?->status ?? '');
-
-        if ($status === '') {
-            return;
-        }
-
-        if (! in_array($status, $this->closedStatuses(), true)) {
-            $data['archived_at'] = null;
-            $data['archived_by'] = null;
-            $data['archive_reason'] = null;
-
-            return;
-        }
-
-        $data['archived_at'] = $lead?->archived_at
-            ?? $lead?->closed_at
-            ?? $data['closed_at']
-            ?? now();
-
-        $data['archived_by'] = $lead?->archived_by ?? $actor?->id;
-        $data['archive_reason'] = $this->requiresArchiveReason($status)
-            ? trim((string) ($data['archive_reason'] ?? $lead?->archive_reason ?? ''))
-            : null;
-    }
-
-    private function ensureArchiveReasonIsPresent(?string $status, mixed $reason): void
-    {
-        if (! $this->requiresArchiveReason((string) $status)) {
-            return;
-        }
-
-        if (trim((string) $reason) !== '') {
-            return;
-        }
-
-        throw ValidationException::withMessages([
-            'archive_reason' => 'יש למלא סיבה לפני העברת הליד לארכיון.',
+        $response = $this->protectedEngine()->run('lead_follow_up_plan', [
+            'lead' => [
+                'id' => $lead->id,
+                'owner_id' => $lead->owner_id,
+                'owner_email' => $lead->owner?->email,
+                'status' => $lead->status,
+                'follow_up_at' => $lead->follow_up_at?->toIso8601String(),
+            ],
+            'previous_owner_id' => $previousOwnerId,
+            'previous_signature' => $previousSignature,
+            'closed_statuses' => $this->closedStatuses(),
+            'now' => Carbon::now(config('app.timezone'))->toIso8601String(),
+            'today_start' => Carbon::now(config('app.timezone'))->startOfDay()->toIso8601String(),
         ]);
+
+        $plan = $response['data'] ?? [];
+        if (! is_array($plan)) {
+            throw new \RuntimeException('Protected engine returned an invalid follow-up plan.');
+        }
+
+        return $plan;
     }
 
-    private function requiresArchiveReason(string $status): bool
+    /**
+     * @param  array<string, string>  $filters
+     * @return array<string, mixed>
+     */
+    private function leadFilterPlan(array $filters, bool $allowOwnerFilter): array
     {
-        return in_array($status, self::ARCHIVE_REASON_REQUIRED_STATUSES, true);
+        $response = $this->protectedEngine()->run('lead_filter_plan', [
+            'filters' => $filters,
+            'allow_owner_filter' => $allowOwnerFilter,
+            'status_values' => $this->statusValues(),
+            'closed_statuses' => $this->closedStatuses(),
+            'priorities' => self::PRIORITIES,
+            'lead_types' => self::LEAD_TYPES,
+            'summary_scopes' => self::SUMMARY_SCOPES,
+            'open_status_filter' => self::OPEN_STATUS_FILTER,
+            'timezone' => (string) config('app.timezone'),
+            'entry_timezone' => self::ENTRY_TIMEZONE,
+            'now' => Carbon::now(config('app.timezone'))->toIso8601String(),
+        ]);
+
+        $plan = $response['data'] ?? [];
+        if (! is_array($plan)) {
+            throw new \RuntimeException('Protected engine returned an invalid lead filter plan.');
+        }
+
+        return $plan;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function existingLeadState(?Lead $lead): ?array
+    {
+        if (! $lead) {
+            return null;
+        }
+
+        return [
+            'status' => $lead->status,
+            'lead_type' => $lead->lead_type,
+            'closed_at' => Lead::supportsClosedAtColumn() ? $lead->closed_at?->toIso8601String() : null,
+            'archived_at' => Lead::supportsArchivedAtColumn() ? $lead->archived_at?->toIso8601String() : null,
+            'archived_by' => Lead::supportsArchivedByColumn() ? $lead->archived_by : null,
+            'archive_reason' => Lead::supportsArchiveReasonColumn() ? $lead->archive_reason : null,
+        ];
+    }
     private function statusValues(): array
     {
         return LeadStatus::values();
@@ -878,5 +968,10 @@ class LeadController extends Controller
     private function closedStatuses(): array
     {
         return LeadStatus::closedValues();
+    }
+
+    private function protectedEngine(): ProtectedEngineService
+    {
+        return app(ProtectedEngineService::class);
     }
 }

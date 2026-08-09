@@ -18,7 +18,7 @@ class DashboardController extends Controller
 
         $leadScope = Lead::query()
             ->with('owner')
-            ->whereNull('archived_at');
+            ->activeRecords();
         $customerScope = Customer::query()->with('owner');
         $closedStatuses = LeadStatus::closedValues();
         $leadIndexRoute = $user?->isAdmin()

@@ -125,7 +125,7 @@
             <div class="children-filters-footer">
                 <div class="filters-footer-right">
                     <button class="btn btn-primary" type="submit">סינון</button>
-                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('admin.leads.index') }}">ניקוי</a>
+                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('admin.leads.index') }}" data-admin-leads-filter-clear>ניקוי</a>
                 </div>
 
                 <div class="filters-footer-center">
@@ -140,7 +140,7 @@
 
                 <div class="filters-footer-left">
                     <button class="btn btn-outline" type="submit">הצג תוצאות</button>
-                    <button class="btn btn-outline" type="button" disabled aria-disabled="true">ייצוא לאקסל</button>
+                    <button class="btn btn-outline" type="submit" formaction="{{ route('admin.leads.export') }}">ייצוא ל-CSV</button>
                 </div>
             </div>
         </div>
@@ -539,7 +539,7 @@
 
             .all-leads-page-header .admin-leads-bulk-bar__grid {
                 grid-template-columns: auto minmax(9.75rem, 11rem) auto;
-                align-items: center;
+                align-items: end;
             }
 
             .all-leads-page-header .admin-leads-filter {
@@ -701,7 +701,7 @@
             .all-leads-page-header .admin-leads-bulk-bar__grid {
                 grid-template-columns: auto minmax(8.5rem, 10rem) auto;
                 gap: 0.25rem 0.5rem;
-                align-items: center;
+                align-items: end;
             }
 
             .all-leads-page-header .admin-leads-bulk-bar__summary .fw-semibold {
@@ -940,8 +940,16 @@
                 return url.toString();
             };
 
+            const isUserInteracting = () => {
+                const active = document.activeElement;
+
+                return active instanceof HTMLElement
+                    && container.contains(active)
+                    && ['SELECT', 'INPUT', 'TEXTAREA'].includes(active.tagName);
+            };
+
             const loadContent = async ({ force = false } = {}) => {
-                if (!force && document.hidden) {
+                if (!force && (document.hidden || isUserInteracting())) {
                     return;
                 }
 
@@ -974,6 +982,52 @@
 
                 return refreshPromise;
             };
+
+            const applyFiltersUrl = () => {
+                const url = new URL(filterForm.action);
+                const params = new URLSearchParams();
+
+                [...new FormData(filterForm).entries()].forEach(([key, value]) => {
+                    if (String(value ?? '').trim() !== '') {
+                        params.set(key, value);
+                    }
+                });
+
+                url.search = params.toString();
+
+                return url;
+            };
+
+            const applyFilters = async () => {
+                const url = applyFiltersUrl();
+                window.history.pushState({}, '', url.toString());
+                updateActiveFiltersCount();
+                await loadContent({ force: true });
+            };
+
+            const clearFilters = () => {
+                filterForm.querySelectorAll('input[type="text"], input[type="date"], input[type="search"]').forEach((input) => {
+                    input.value = '';
+                });
+                filterForm.querySelectorAll('select').forEach((select) => {
+                    select.value = '';
+                });
+            };
+
+            filterForm?.addEventListener('submit', (event) => {
+                if (event.submitter?.hasAttribute('formaction')) {
+                    return;
+                }
+
+                event.preventDefault();
+                applyFilters();
+            });
+
+            document.querySelector('[data-admin-leads-filter-clear]')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                clearFilters();
+                applyFilters();
+            });
 
             const requestArchiveReason = (select) => {
                 const currentReason = select?.dataset.currentArchiveReason ?? '';

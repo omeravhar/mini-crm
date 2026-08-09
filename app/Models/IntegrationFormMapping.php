@@ -22,6 +22,7 @@ class IntegrationFormMapping extends Model
     protected function casts(): array
     {
         return [
+            'default_owner_id' => 'integer',
             'is_active' => 'boolean',
             'field_map' => 'array',
         ];

@@ -33,10 +33,12 @@ class AnalyticsController extends Controller
             ->whereBetween('created_at', [$from, $to])
             ->get();
 
-        $closedLeads = Lead::with('owner')
-            ->whereNotNull('closed_at')
-            ->whereBetween('closed_at', [$from, $to])
-            ->get();
+        $closedLeads = Lead::supportsClosedAtColumn()
+            ? Lead::with('owner')
+                ->whereNotNull('closed_at')
+                ->whereBetween('closed_at', [$from, $to])
+                ->get()
+            : collect();
 
         $wonLeads = $closedLeads->where('status', 'won')->values();
         $lostLeads = $closedLeads->where('status', 'lost')->values();

@@ -45,28 +45,6 @@
                                     </div>
                                 </td>
                             </tr>
-
-                            <div class="modal fade" id="editCustomerModal{{ $customer->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-scrollable">
-                                    <div class="modal-content">
-                                        <form method="POST" action="{{ route('customers.update', $customer) }}">
-                                            @csrf
-                                            @method('PUT')
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">עריכת לקוח</h5>
-                                                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                @include('partials.customer-form-fields', ['customer' => $customer, 'users' => $users, 'prefix' => 'edit_customer_' . $customer->id])
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">ביטול</button>
-                                                <button class="btn btn-primary" type="submit">שמירת שינויים</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                         @empty
                             <tr>
                                 <td colspan="8" class="text-center text-muted py-4">לא נמצאו לקוחות.</td>
@@ -125,6 +103,30 @@
             </div>
         </div>
     </div>
+
+    @foreach ($customers as $customer)
+        <div class="modal fade" id="editCustomerModal{{ $customer->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('customers.update', $customer) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title">עריכת לקוח</h5>
+                            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            @include('partials.customer-form-fields', ['customer' => $customer, 'users' => $users, 'prefix' => 'edit_customer_' . $customer->id])
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">ביטול</button>
+                            <button class="btn btn-primary" type="submit">שמירת שינויים</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
 
     <div class="modal fade" id="createCustomerModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">

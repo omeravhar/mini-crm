@@ -107,7 +107,7 @@
             <div class="children-filters-footer">
                 <div class="filters-footer-right">
                     <button class="btn btn-primary" type="submit">סינון</button>
-                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('leads.my') }}">ניקוי</a>
+                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('leads.my') }}" data-my-leads-filter-clear>ניקוי</a>
                 </div>
 
                 <div class="filters-footer-center">
@@ -346,8 +346,16 @@
                 return url.toString();
             };
 
+            const isUserInteracting = () => {
+                const active = document.activeElement;
+
+                return active instanceof HTMLElement
+                    && container.contains(active)
+                    && ['SELECT', 'INPUT', 'TEXTAREA'].includes(active.tagName);
+            };
+
             const loadContent = async ({ force = false } = {}) => {
-                if (!force && document.hidden) {
+                if (!force && (document.hidden || isUserInteracting())) {
                     return;
                 }
 
@@ -378,6 +386,48 @@
 
                 return refreshPromise;
             };
+
+            const applyFiltersUrl = () => {
+                const url = new URL(filterForm.action);
+                const params = new URLSearchParams();
+
+                [...new FormData(filterForm).entries()].forEach(([key, value]) => {
+                    if (String(value ?? '').trim() !== '') {
+                        params.set(key, value);
+                    }
+                });
+
+                url.search = params.toString();
+
+                return url;
+            };
+
+            const applyFilters = async () => {
+                const url = applyFiltersUrl();
+                window.history.pushState({}, '', url.toString());
+                updateActiveFiltersCount();
+                await loadContent({ force: true });
+            };
+
+            const clearFilters = () => {
+                filterForm.querySelectorAll('input[type="text"], input[type="date"], input[type="search"]').forEach((input) => {
+                    input.value = '';
+                });
+                filterForm.querySelectorAll('select').forEach((select) => {
+                    select.value = '';
+                });
+            };
+
+            filterForm?.addEventListener('submit', (event) => {
+                event.preventDefault();
+                applyFilters();
+            });
+
+            document.querySelector('[data-my-leads-filter-clear]')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                clearFilters();
+                applyFilters();
+            });
 
             const requestArchiveReason = (select) => {
                 const currentReason = select?.dataset.currentArchiveReason ?? '';

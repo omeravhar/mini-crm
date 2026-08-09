@@ -53,28 +53,6 @@
                                     </div>
                                 </td>
                             </tr>
-
-                            <div class="modal fade" id="editUserModal{{ $userModel->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <form method="POST" action="{{ route('admin.users.update', $userModel) }}">
-                                            @csrf
-                                            @method('PUT')
-                                            <div class="modal-header">
-                                                <h5 class="modal-title">עריכת משתמש</h5>
-                                                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                @include('partials.user-form-fields', ['userModel' => $userModel, 'prefix' => 'edit_user_' . $userModel->id])
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">ביטול</button>
-                                                <button class="btn btn-primary" type="submit">שמירת שינויים</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                         @empty
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-4">לא נמצאו משתמשים.</td>
@@ -127,6 +105,30 @@
             </div>
         </div>
     </div>
+
+    @foreach ($users as $userModel)
+        <div class="modal fade" id="editUserModal{{ $userModel->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('admin.users.update', $userModel) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title">עריכת משתמש</h5>
+                            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            @include('partials.user-form-fields', ['userModel' => $userModel, 'prefix' => 'edit_user_' . $userModel->id])
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">ביטול</button>
+                            <button class="btn btn-primary" type="submit">שמירת שינויים</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
 
     <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">

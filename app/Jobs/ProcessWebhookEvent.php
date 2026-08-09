@@ -140,6 +140,8 @@ class ProcessWebhookEvent implements ShouldQueue
                     : null,
             ];
 
+            $leadData = Lead::filterLifecycleAttributes($leadData);
+
             $lead->fill($leadData);
             $lead->save();
 

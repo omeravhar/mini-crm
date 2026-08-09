@@ -53,7 +53,7 @@
                 <th>סוג ליד</th>
                 <th>אחראי</th>
                 <th>סטטוס</th>
-                <th>עדיפות</th>
+                {{-- <th>עדיפות</th> --}}
                 <th>מעקב</th>
                 @if ($showCustomerColumn)
                     <th>לקוח</th>
@@ -134,7 +134,8 @@
                             </select>
                         </form>
                     </td>
-                    <td class="lead-priority-cell">
+                    {{-- priority column hidden --}}
+                    {{-- <td class="lead-priority-cell">
                         <form method="POST" action="{{ route('leads.quick-update', $lead) }}" data-lead-quick-form>
                             @csrf
                             <select name="priority" class="form-select form-select-sm lead-compact-select" data-lead-quick-select>
@@ -143,7 +144,7 @@
                                 @endforeach
                             </select>
                         </form>
-                    </td>
+                    </td> --}}
                     <td>{{ $lead->formatted_follow_up ?: 'לא נקבע' }}</td>
                     @if ($showCustomerColumn)
                         <td>
@@ -236,7 +237,8 @@
                             </select>
                         </form>
                     </div>
-                    <div class="flex-grow-1" style="min-width: 150px;">
+                    {{-- priority field hidden --}}
+                    {{-- <div class="flex-grow-1" style="min-width: 150px;">
                         <div class="small text-muted mb-1">עדיפות</div>
                         <form method="POST" action="{{ route('leads.quick-update', $lead) }}" data-lead-quick-form>
                             @csrf
@@ -246,7 +248,7 @@
                                 @endforeach
                             </select>
                         </form>
-                    </div>
+                    </div> --}}
                     @if ($showCustomerColumn)
                         @if ($lead->customer)
                             <span class="badge text-bg-success">הומר ללקוח</span>

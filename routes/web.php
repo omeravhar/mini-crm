@@ -12,8 +12,10 @@ use App\Http\Controllers\IntegrationWebhookController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadStatusController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProtectedEngineTestController;
 
 Route::withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])->group(function () {
+    Route::post('/test-protected-engine', ProtectedEngineTestController::class)->name('protected-engine.test');
     Route::get('/webhooks/meta', [IntegrationWebhookController::class, 'metaVerifyShared'])->name('webhooks.meta.shared.verify');
     Route::post('/webhooks/meta', [IntegrationWebhookController::class, 'metaReceiveShared'])->name('webhooks.meta.shared.receive');
     Route::get('/webhooks/meta/{integration}', [IntegrationWebhookController::class, 'metaVerify'])->name('webhooks.meta.verify');
@@ -50,6 +52,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/newLead', [LeadController::class, 'create'])->name('leads.create');
         Route::post('/newLead', [LeadController::class, 'store'])->name('saveNewLead');
         Route::get('/showAllLeads', [LeadController::class, 'index'])->name('leads.index');
+        Route::get('/leads/export', [LeadController::class, 'exportCsv'])->name('leads.export');
         Route::get('/leads/archive', [LeadController::class, 'archive'])->name('leads.archive');
         Route::post('/leads/bulk-assign', [LeadController::class, 'bulkAssign'])->name('leads.bulk-assign');
         Route::post('/leads/{lead}/assign', [LeadController::class, 'assign'])->name('leads.assign');
