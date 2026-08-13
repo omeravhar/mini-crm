@@ -24,7 +24,7 @@ class AdminUserController extends Controller
 
         User::create($this->validatedData($request));
 
-        return redirect()->route('admin.users.index')->with('success', 'המשתמש נוצר בהצלחה.');
+        return redirect()->route('admin.users.index')->with('success', __('המשתמש נוצר בהצלחה.'));
     }
 
     public function update(Request $request, User $user)
@@ -39,18 +39,18 @@ class AdminUserController extends Controller
 
         $user->update($data);
 
-        return redirect()->route('admin.users.index')->with('success', 'המשתמש עודכן בהצלחה.');
+        return redirect()->route('admin.users.index')->with('success', __('המשתמש עודכן בהצלחה.'));
     }
 
     public function destroy(User $user)
     {
         $admin = $this->requireAdmin();
 
-        abort_if($admin->is($user), 422, 'לא ניתן למחוק את המשתמש המחובר.');
+        abort_if($admin->is($user), 422, __('לא ניתן למחוק את המשתמש המחובר.'));
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'המשתמש נמחק בהצלחה.');
+        return redirect()->route('admin.users.index')->with('success', __('המשתמש נמחק בהצלחה.'));
     }
 
     private function validatedData(Request $request, ?User $user = null): array

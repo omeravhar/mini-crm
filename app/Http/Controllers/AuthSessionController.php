@@ -56,7 +56,7 @@ class AuthSessionController extends Controller
             );
 
             return back()->withErrors([
-                'email' => 'כתובת הדוא"ל או הסיסמה שגויים.',
+                'email' => __('כתובת הדוא"ל או הסיסמה שגויים.'),
             ])->onlyInput('email');
         }
 

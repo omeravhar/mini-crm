@@ -1,7 +1,7 @@
 @extends('layouts.crm')
 
-@section('pageTitle', 'לוח בקרה')
-@section('pageSubtitle', 'תמונת מצב חיה מתוך בסיס הנתונים')
+@section('pageTitle', __('לוח בקרה'))
+@section('pageSubtitle', __('תמונת מצב חיה מתוך בסיס הנתונים'))
 
 @section('content')
     <style>
@@ -210,7 +210,7 @@
             <div class="card card-stat card-leads h-100 dashboard-stat-link" data-dashboard-target="{{ $leadIndexRoute }}" role="link" tabindex="0">
                 <div class="card-body dashboard-stat-card">
                     <div class="dashboard-stat-card__content">
-                        <div class="text-muted small dashboard-stat-card__label">סה"כ לידים</div>
+                        <div class="text-muted small dashboard-stat-card__label">{{ __('סה"כ לידים') }}</div>
                         <div class="display-6 fw-semibold dashboard-stat-card__value">{{ $stats['leads'] }}</div>
                     </div>
                     <div class="dashboard-stat-icon dashboard-stat-icon--leads" aria-hidden="true">
@@ -230,7 +230,7 @@
             <div class="card card-stat card-open h-100 dashboard-stat-link" data-dashboard-target="{{ $openLeadIndexRoute }}" role="link" tabindex="0">
                 <div class="card-body dashboard-stat-card">
                     <div class="dashboard-stat-card__content">
-                        <div class="text-muted small dashboard-stat-card__label">לידים פתוחים</div>
+                        <div class="text-muted small dashboard-stat-card__label">{{ __('לידים פתוחים') }}</div>
                         <div class="display-6 fw-semibold dashboard-stat-card__value">{{ $stats['open_leads'] }}</div>
                     </div>
                     <div class="dashboard-stat-icon dashboard-stat-icon--open" aria-hidden="true">
@@ -246,7 +246,7 @@
             <div class="card card-stat card-pending h-100 dashboard-stat-link" data-dashboard-target="{{ $uncontactedLeadIndexRoute }}" role="link" tabindex="0">
                 <div class="card-body dashboard-stat-card">
                     <div class="dashboard-stat-card__content">
-                        <div class="text-muted small dashboard-stat-card__label">לא נוצר קשר</div>
+                        <div class="text-muted small dashboard-stat-card__label">{{ __('לא נוצר קשר') }}</div>
                         <div class="display-6 fw-semibold dashboard-stat-card__value">{{ $stats['uncontacted_leads'] }}</div>
                     </div>
                     <div class="dashboard-stat-icon dashboard-stat-icon--pending" aria-hidden="true">
@@ -268,7 +268,7 @@
             <div class="card card-stat card-customers h-100 dashboard-stat-link" data-dashboard-target="{{ $customerIndexRoute }}" role="link" tabindex="0">
                 <div class="card-body dashboard-stat-card">
                     <div class="dashboard-stat-card__content">
-                        <div class="text-muted small dashboard-stat-card__label">לקוחות</div>
+                        <div class="text-muted small dashboard-stat-card__label">{{ __('לקוחות') }}</div>
                         <div class="display-6 fw-semibold dashboard-stat-card__value">{{ $stats['customers'] }}</div>
                     </div>
                     <div class="dashboard-stat-icon dashboard-stat-icon--customers" aria-hidden="true">
@@ -287,7 +287,7 @@
                 <div class="card card-stat card-users h-100 dashboard-stat-link" data-dashboard-target="{{ $usersIndexRoute }}" role="link" tabindex="0">
                     <div class="card-body dashboard-stat-card">
                         <div class="dashboard-stat-card__content">
-                            <div class="text-muted small dashboard-stat-card__label">משתמשי EasyCRM</div>
+                            <div class="text-muted small dashboard-stat-card__label">{{ __('משתמשי EasyCRM') }}</div>
                             <div class="display-6 fw-semibold dashboard-stat-card__value">{{ $stats['users'] }}</div>
                         </div>
                         <div class="dashboard-stat-icon dashboard-stat-icon--users" aria-hidden="true">
@@ -318,16 +318,16 @@
                             <path d="M33.2 26.3c4.3 0 7.8 3.5 7.8 7.8V35" />
                         </svg>
                     </div>
-                    <div class="fw-semibold">לידים אחרונים</div>
+                    <div class="fw-semibold">{{ __('לידים אחרונים') }}</div>
                 </div>
                 <div class="table-responsive d-none d-lg-block">
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th>שם</th>
-                                <th>סטטוס</th>
-                                <th>אחראי</th>
-                                <th>נוצר בתאריך</th>
+                                <th>{{ __('שם') }}</th>
+                                <th>{{ __('סטטוס') }}</th>
+                                <th>{{ __('אחראי') }}</th>
+                                <th>{{ __('נוצר בתאריך') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -335,12 +335,12 @@
                                 <tr>
                                     <td>{{ $lead->full_name }}</td>
                                     <td>@include('partials.lead-status-badge', ['status' => $lead->status])</td>
-                                    <td>{{ $lead->owner?->name ?: 'ללא שיוך' }}</td>
+                                    <td>{{ $lead->owner?->name ?: __('ללא שיוך') }}</td>
                                     <td>{{ $lead->created_at->format('Y-m-d') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted py-4">אין עדיין לידים להצגה.</td>
+                                    <td colspan="4" class="text-center text-muted py-4">{{ __('אין עדיין לידים להצגה.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -354,12 +354,12 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     @include('partials.lead-status-badge', ['status' => $lead->status])
                                 </div>
-                                <div class="small text-muted">{{ $lead->owner?->name ?: 'ללא שיוך' }}</div>
+                                <div class="small text-muted">{{ $lead->owner?->name ?: __('ללא שיוך') }}</div>
                                 <div class="small">{{ $lead->created_at->format('Y-m-d') }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center text-muted py-3">אין עדיין לידים להצגה.</div>
+                        <div class="text-center text-muted py-3">{{ __('אין עדיין לידים להצגה.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -382,27 +382,27 @@
                             <path d="M31 33h.01" />
                         </svg>
                     </div>
-                    <div class="fw-semibold">משימות מעקב קרובות</div>
+                    <div class="fw-semibold">{{ __('משימות מעקב קרובות') }}</div>
                 </div>
                 <div class="table-responsive d-none d-lg-block">
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th>שם</th>
-                                <th>חברה</th>
-                                <th>תאריך מעקב</th>
+                                <th>{{ __('שם') }}</th>
+                                <th>{{ __('חברה') }}</th>
+                                <th>{{ __('תאריך מעקב') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($upcomingLeads as $lead)
                                 <tr>
                                     <td>{{ $lead->full_name }}</td>
-                                    <td>{{ $lead->company ?: 'ללא חברה' }}</td>
-                                    <td>{{ $lead->formatted_follow_up ?: 'לא נקבע' }}</td>
+                                    <td>{{ $lead->company ?: __('ללא חברה') }}</td>
+                                    <td>{{ $lead->formatted_follow_up ?: __('לא נקבע') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted py-4">אין משימות מעקב מתוזמנות.</td>
+                                    <td colspan="3" class="text-center text-muted py-4">{{ __('אין משימות מעקב מתוזמנות.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -413,12 +413,12 @@
                         <div class="card mobile-record-card">
                             <div class="card-body d-grid gap-2">
                                 <div class="fw-semibold">{{ $lead->full_name }}</div>
-                                <div class="mobile-record-meta">{{ $lead->company ?: 'ללא חברה' }}</div>
-                                <div class="small">מעקב: {{ $lead->formatted_follow_up ?: 'לא נקבע' }}</div>
+                                <div class="mobile-record-meta">{{ $lead->company ?: __('ללא חברה') }}</div>
+                                <div class="small">{{ __('מעקב:') }} {{ $lead->formatted_follow_up ?: __('לא נקבע') }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center text-muted py-3">אין משימות מעקב מתוזמנות.</div>
+                        <div class="text-center text-muted py-3">{{ __('אין משימות מעקב מתוזמנות.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -434,31 +434,31 @@
                             <circle cx="24" cy="24" r="15.5" />
                         </svg>
                     </div>
-                    <div class="fw-semibold">לקוחות אחרונים</div>
+                    <div class="fw-semibold">{{ __('לקוחות אחרונים') }}</div>
                 </div>
                 <div class="table-responsive d-none d-lg-block">
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th>שם</th>
-                                <th>חברה</th>
-                                <th>דוא"ל</th>
-                                <th>אחראי</th>
-                                <th>עודכן בתאריך</th>
+                                <th>{{ __('שם') }}</th>
+                                <th>{{ __('חברה') }}</th>
+                                <th>{{ __('דוא"ל') }}</th>
+                                <th>{{ __('אחראי') }}</th>
+                                <th>{{ __('עודכן בתאריך') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($recentCustomers as $customer)
                                 <tr>
                                     <td>{{ $customer->full_name }}</td>
-                                    <td>{{ $customer->company ?: 'ללא חברה' }}</td>
+                                    <td>{{ $customer->company ?: __('ללא חברה') }}</td>
                                     <td>{{ $customer->email }}</td>
-                                    <td>{{ $customer->owner?->name ?: 'ללא שיוך' }}</td>
+                                    <td>{{ $customer->owner?->name ?: __('ללא שיוך') }}</td>
                                     <td>{{ $customer->updated_at->format('Y-m-d') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">אין עדיין לקוחות להצגה.</td>
+                                    <td colspan="5" class="text-center text-muted py-4">{{ __('אין עדיין לקוחות להצגה.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -469,14 +469,14 @@
                         <div class="card mobile-record-card">
                             <div class="card-body d-grid gap-2">
                                 <div class="fw-semibold">{{ $customer->full_name }}</div>
-                                <div class="mobile-record-meta">{{ $customer->company ?: 'ללא חברה' }}</div>
+                                <div class="mobile-record-meta">{{ $customer->company ?: __('ללא חברה') }}</div>
                                 <div>{{ $customer->email }}</div>
-                                <div class="small text-muted">{{ $customer->owner?->name ?: 'ללא שיוך' }}</div>
-                                <div class="small">עודכן: {{ $customer->updated_at->format('Y-m-d') }}</div>
+                                <div class="small text-muted">{{ $customer->owner?->name ?: __('ללא שיוך') }}</div>
+                                <div class="small">{{ __('עודכן:') }} {{ $customer->updated_at->format('Y-m-d') }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center text-muted py-3">אין עדיין לקוחות להצגה.</div>
+                        <div class="text-center text-muted py-3">{{ __('אין עדיין לקוחות להצגה.') }}</div>
                     @endforelse
                 </div>
             </div>

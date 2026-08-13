@@ -34,7 +34,7 @@ class LeadAssignedNotification extends Notification
             'source_channel' => $this->lead->source_channel,
             'entry_at_display' => $this->lead->formatted_entry_at,
             'lead_url' => route('leads.edit', $this->lead),
-            'message' => 'התווסף לך ליד חדש: ' . $this->lead->full_name,
+            'message' => __('התווסף לך ליד חדש: :name', ['name' => $this->lead->full_name]),
         ];
     }
 }

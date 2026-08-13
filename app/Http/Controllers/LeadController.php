@@ -112,7 +112,7 @@ class LeadController extends Controller
             ? route('admin.leads.create')
             : route('admin.leads.index');
 
-        return redirect($route)->with('success', 'הליד נשמר בהצלחה.');
+        return redirect($route)->with('success', __('הליד נשמר בהצלחה.'));
     }
 
     public function index(Request $request)
@@ -180,7 +180,7 @@ class LeadController extends Controller
 
         return redirect()
             ->route($user->isAdmin() ? 'admin.leads.index' : 'leads.my')
-            ->with('success', 'הליד עודכן בהצלחה.');
+            ->with('success', __('הליד עודכן בהצלחה.'));
     }
 
     public function destroy(Lead $lead)
@@ -195,7 +195,7 @@ class LeadController extends Controller
 
         return redirect()
             ->route($user->isAdmin() ? 'admin.leads.index' : 'leads.my')
-            ->with('success', 'הליד נמחק בהצלחה.');
+            ->with('success', __('הליד נמחק בהצלחה.'));
     }
 
     public function assign(Request $request, Lead $lead)
@@ -216,14 +216,14 @@ class LeadController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'שיוך הליד עודכן בהצלחה.',
+                'message' => __('שיוך הליד עודכן בהצלחה.'),
                 'lead_id' => $lead->id,
                 'owner_id' => $lead->owner_id,
                 'owner_name' => $lead->owner?->name,
             ]);
         }
 
-        return back()->with('success', 'שיוך הליד עודכן בהצלחה.');
+        return back()->with('success', __('שיוך הליד עודכן בהצלחה.'));
     }
 
     public function bulkAssign(Request $request)
@@ -252,7 +252,7 @@ class LeadController extends Controller
 
         $ownerName = $ownerId
             ? User::query()->whereKey($ownerId)->value('name')
-            : 'ללא שיוך';
+            : __('ללא שיוך');
 
         DB::transaction(function () use ($leadIds, $ownerId) {
             Lead::query()
@@ -272,11 +272,10 @@ class LeadController extends Controller
                 });
         });
 
-        $message = sprintf(
-            'שיוך של %d לידים עודכן בהצלחה ל%s.',
-            $leadIds->count(),
-            $ownerName
-        );
+        $message = __('שיוך של :count לידים עודכן בהצלחה ל:owner.', [
+            'count' => $leadIds->count(),
+            'owner' => $ownerName,
+        ]);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -308,9 +307,9 @@ class LeadController extends Controller
             fputs($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
-                'מזהה', 'שם פרטי', 'שם משפחה', 'דוא"ל', 'טלפון', 'חברה', 'תפקיד',
-                'מקור', 'קמפיין', 'סוג ליד', 'במה התעניין', 'אחראי', 'סטטוס',
-                'מעקב', 'תאריך כניסה',
+                __('מזהה'), __('שם פרטי'), __('שם משפחה'), __('דוא"ל'), __('טלפון'), __('חברה'), __('תפקיד'),
+                __('מקור'), __('קמפיין'), __('סוג ליד'), __('במה התעניין'), __('אחראי'), __('סטטוס'),
+                __('מעקב'), __('תאריך כניסה'),
             ]);
 
             foreach ($leads as $lead) {
@@ -370,7 +369,7 @@ class LeadController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'פרטי הליד עודכנו בהצלחה.',
+                'message' => __('פרטי הליד עודכנו בהצלחה.'),
                 'lead_id' => $lead->id,
                 'status' => $lead->status,
                 'priority' => $lead->priority,
@@ -379,7 +378,7 @@ class LeadController extends Controller
             ]);
         }
 
-        return back()->with('success', 'פרטי הליד עודכנו בהצלחה.');
+        return back()->with('success', __('פרטי הליד עודכנו בהצלחה.'));
     }
 
     public function convertToCustomer(Lead $lead)
@@ -388,7 +387,7 @@ class LeadController extends Controller
 
         if (blank($lead->email)) {
             return back()->withErrors([
-                'email' => 'לא ניתן להמיר ליד ללקוח בלי כתובת דוא"ל.',
+                'email' => __('לא ניתן להמיר ליד ללקוח בלי כתובת דוא"ל.'),
             ]);
         }
 
@@ -416,7 +415,7 @@ class LeadController extends Controller
             'status' => $lead->status === 'new' ? 'qualified' : $lead->status,
         ]);
 
-        return back()->with('success', 'הליד הומר ללקוח בהצלחה.');
+        return back()->with('success', __('הליד הומר ללקוח בהצלחה.'));
     }
 
     private function authorizeLead(Lead $lead): User
@@ -849,7 +848,7 @@ class LeadController extends Controller
                     'archive_reason' => (string) data_get(
                         $exception->engineResponse(),
                         'details.message',
-                        'יש למלא סיבה לפני העברת הליד לארכיון.'
+                        __('יש למלא סיבה לפני העברת הליד לארכיון.')
                     ),
                 ]);
             }

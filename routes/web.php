@@ -11,6 +11,7 @@ use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\IntegrationWebhookController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadStatusController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProtectedEngineTestController;
 
@@ -29,6 +30,7 @@ Route::get('/', [AuthSessionController::class, 'showLogin']);
 Route::get('/login', [AuthSessionController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthSessionController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthSessionController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 Route::middleware('auth')->group(function () {
     Route::get('/main', [DashboardController::class, 'index'])->name('dashboard');

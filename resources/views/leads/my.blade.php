@@ -3,19 +3,19 @@
 @php
     $statusLabels = $statusLabels ?? [];
     $priorityLabels = [
-        'low' => 'נמוכה',
-        'medium' => 'בינונית',
-        'high' => 'גבוהה',
+        'low' => __('נמוכה'),
+        'medium' => __('בינונית'),
+        'high' => __('גבוהה'),
     ];
     $leadTypeLabels = [
-        'new' => 'חדש',
-        'returning' => 'חוזר',
+        'new' => __('חדש'),
+        'returning' => __('חוזר'),
     ];
     $followUpScopeLabels = [
-        'today' => 'להיום',
-        'upcoming' => 'עתידיים',
-        'overdue' => 'באיחור',
-        'none' => 'ללא מעקב',
+        'today' => __('להיום'),
+        'upcoming' => __('עתידיים'),
+        'overdue' => __('באיחור'),
+        'none' => __('ללא מעקב'),
     ];
     $activeFilterCount = collect([
         $filters['q'] ?? '',
@@ -29,8 +29,8 @@
     ])->filter(fn ($value) => filled($value))->count();
 @endphp
 
-@section('pageTitle', 'הלידים שלי')
-@section('pageSubtitle', 'כל הלידים המשויכים אליך כרגע')
+@section('pageTitle', __('הלידים שלי'))
+@section('pageSubtitle', __('כל הלידים המשויכים אליך כרגע'))
 @section('pageHeaderClass', 'my-leads-page-header')
 
 @section('pageHeaderExtras')
@@ -38,65 +38,65 @@
         <div class="card-body p-0">
             <div class="children-filters-header visually-hidden">
                 <div class="children-page-title-wrap">
-                    <h2 class="children-page-title">הלידים שלי</h2>
-                    <p class="children-page-subtitle">כל הלידים המשויכים אליך כרגע</p>
+                    <h2 class="children-page-title">{{ __('הלידים שלי') }}</h2>
+                    <p class="children-page-subtitle">{{ __('כל הלידים המשויכים אליך כרגע') }}</p>
                 </div>
             </div>
 
             <div class="children-filters-grid admin-leads-filter__grid">
                 <div class="filter-col filter-col-search admin-leads-filter__search">
-                    <label class="form-label" for="q">חיפוש</label>
-                    <input class="form-control" id="q" name="q" value="{{ $filters['q'] }}" placeholder="שם, דוא&quot;ל, חברה, טלפון, התעניינות או קמפיין">
+                    <label class="form-label" for="q">{{ __('חיפוש') }}</label>
+                    <input class="form-control" id="q" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('שם, דוא"ל, חברה, טלפון, התעניינות או קמפיין') }}">
                 </div>
                 <div class="filter-col filter-col-date-from admin-leads-filter__date">
-                    <label class="form-label" for="entry_from">מתאריך</label>
+                    <label class="form-label" for="entry_from">{{ __('מתאריך') }}</label>
                     <input class="form-control" id="entry_from" name="entry_from" type="date" value="{{ $filters['entry_from'] }}">
                 </div>
                 <div class="filter-col filter-col-date-to admin-leads-filter__date">
-                    <label class="form-label" for="entry_to">עד תאריך</label>
+                    <label class="form-label" for="entry_to">{{ __('עד תאריך') }}</label>
                     <input class="form-control" id="entry_to" name="entry_to" type="date" value="{{ $filters['entry_to'] }}">
                 </div>
                 <div class="filter-col filter-col-status admin-leads-filter__select">
-                    <label class="form-label" for="status">סטטוס</label>
+                    <label class="form-label" for="status">{{ __('סטטוס') }}</label>
                     <select class="form-select" id="status" name="status">
-                        <option value="">כל הסטטוסים</option>
-                        <option value="__open__" @selected($filters['status'] === '__open__')>לידים פתוחים</option>
+                        <option value="">{{ __('כל הסטטוסים') }}</option>
+                        <option value="__open__" @selected($filters['status'] === '__open__')>{{ __('לידים פתוחים') }}</option>
                         @foreach ($options['statuses'] as $status)
                             <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ $statusLabels[$status] ?? $status }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-col filter-col-priority admin-leads-filter__select">
-                    <label class="form-label" for="priority">עדיפות</label>
+                    <label class="form-label" for="priority">{{ __('עדיפות') }}</label>
                     <select class="form-select" id="priority" name="priority">
-                        <option value="">כל העדיפויות</option>
+                        <option value="">{{ __('כל העדיפויות') }}</option>
                         @foreach ($options['priorities'] as $priority)
                             <option value="{{ $priority }}" @selected($filters['priority'] === $priority)>{{ $priorityLabels[$priority] ?? $priority }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-col filter-col-child-type admin-leads-filter__select">
-                    <label class="form-label" for="lead_type">סוג ליד</label>
+                    <label class="form-label" for="lead_type">{{ __('סוג ליד') }}</label>
                     <select class="form-select" id="lead_type" name="lead_type">
-                        <option value="">כל סוגי הלידים</option>
+                        <option value="">{{ __('כל סוגי הלידים') }}</option>
                         @foreach ($options['lead_types'] as $leadType)
                             <option value="{{ $leadType }}" @selected($filters['lead_type'] === $leadType)>{{ $leadTypeLabels[$leadType] ?? $leadType }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-col filter-col-campaign admin-leads-filter__select">
-                    <label class="form-label" for="campaign">קמפיין</label>
+                    <label class="form-label" for="campaign">{{ __('קמפיין') }}</label>
                     <select class="form-select" id="campaign" name="campaign">
-                        <option value="">כל הקמפיינים</option>
+                        <option value="">{{ __('כל הקמפיינים') }}</option>
                         @foreach ($campaignOptions as $campaignValue => $campaignLabel)
                             <option value="{{ $campaignValue }}" @selected($filters['campaign'] === $campaignValue)>{{ $campaignLabel }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-col filter-col-followup admin-leads-filter__select">
-                    <label class="form-label" for="follow_up_scope">מעקב</label>
+                    <label class="form-label" for="follow_up_scope">{{ __('מעקב') }}</label>
                     <select class="form-select" id="follow_up_scope" name="follow_up_scope">
-                        <option value="">כל המעקבים</option>
+                        <option value="">{{ __('כל המעקבים') }}</option>
                         @foreach ($followUpScopeLabels as $scope => $label)
                             <option value="{{ $scope }}" @selected($filters['follow_up_scope'] === $scope)>{{ $label }}</option>
                         @endforeach
@@ -106,23 +106,23 @@
 
             <div class="children-filters-footer">
                 <div class="filters-footer-right">
-                    <button class="btn btn-primary" type="submit">סינון</button>
-                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('leads.my') }}" data-my-leads-filter-clear>ניקוי</a>
+                    <button class="btn btn-primary" type="submit">{{ __('סינון') }}</button>
+                    <a class="btn btn-secondary d-inline-flex align-items-center justify-content-center text-decoration-none" href="{{ route('leads.my') }}" data-my-leads-filter-clear>{{ __('ניקוי') }}</a>
                 </div>
 
                 <div class="filters-footer-center">
                     <div class="active-filters-box">
                         <span class="active-filters-icon" aria-hidden="true">⌕</span>
                         <div>
-                            <strong>מסננים פעילים</strong>
+                            <strong>{{ __('מסננים פעילים') }}</strong>
                             <span class="active-filters-count" data-active-filters-count>{{ $activeFilterCount }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="filters-footer-left">
-                    <button class="btn btn-outline" type="submit">הצג תוצאות</button>
-                    <button class="btn btn-outline" type="button" disabled aria-disabled="true">ייצוא לאקסל</button>
+                    <button class="btn btn-outline" type="submit">{{ __('הצג תוצאות') }}</button>
+                    <button class="btn btn-outline" type="button" disabled aria-disabled="true">{{ __('ייצוא לאקסל') }}</button>
                 </div>
             </div>
         </div>
@@ -431,14 +431,14 @@
 
             const requestArchiveReason = (select) => {
                 const currentReason = select?.dataset.currentArchiveReason ?? '';
-                const reason = window.prompt('יש למלא סיבה לפני העברת ליד לא רלוונטי לארכיון.', currentReason);
+                const reason = window.prompt(@json(__('יש למלא סיבה לפני העברת ליד לא רלוונטי לארכיון.')), currentReason);
                 if (reason === null) {
                     select.value = select.dataset.previousValue ?? select.value;
                     return null;
                 }
                 const trimmedReason = reason.trim();
                 if (trimmedReason === '') {
-                    window.alert('יש למלא סיבה לפני העברה לארכיון.');
+                    window.alert(@json(__('יש למלא סיבה לפני העברה לארכיון.')));
                     select.value = select.dataset.previousValue ?? select.value;
                     return null;
                 }

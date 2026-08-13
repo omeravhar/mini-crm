@@ -178,8 +178,8 @@ class Lead extends Model
     public function getLeadTypeLabelAttribute(): string
     {
         return match ($this->lead_type) {
-            'returning' => 'חוזר',
-            default => 'חדש',
+            'returning' => __('חוזר'),
+            default => __('חדש'),
         };
     }
     public function scopeActiveRecords(Builder $query): Builder

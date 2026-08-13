@@ -48,7 +48,7 @@ class IntegrationController extends Controller
 
         Integration::create($data);
 
-        return back()->with('success', 'האינטגרציה נוצרה בהצלחה.');
+        return back()->with('success', __('האינטגרציה נוצרה בהצלחה.'));
     }
 
     public function update(Request $request, Integration $integration): RedirectResponse
@@ -68,7 +68,7 @@ class IntegrationController extends Controller
 
         $integration->update($data);
 
-        return back()->with('success', 'האינטגרציה עודכנה בהצלחה.');
+        return back()->with('success', __('האינטגרציה עודכנה בהצלחה.'));
     }
 
     public function destroy(Integration $integration): RedirectResponse
@@ -76,7 +76,7 @@ class IntegrationController extends Controller
         $this->requireAdmin();
         $integration->delete();
 
-        return back()->with('success', 'האינטגרציה נמחקה בהצלחה.');
+        return back()->with('success', __('האינטגרציה נמחקה בהצלחה.'));
     }
 
     public function storeMapping(Request $request, Integration $integration): RedirectResponse
@@ -85,7 +85,7 @@ class IntegrationController extends Controller
         $data = $this->validatedMappingData($request, $integration);
         $integration->formMappings()->create($data);
 
-        return back()->with('success', 'מיפוי הטופס נוצר בהצלחה.');
+        return back()->with('success', __('מיפוי הטופס נוצר בהצלחה.'));
     }
 
     public function updateMapping(Request $request, IntegrationFormMapping $mapping): RedirectResponse
@@ -94,7 +94,7 @@ class IntegrationController extends Controller
         $data = $this->validatedMappingData($request, $mapping->integration, $mapping);
         $mapping->update($data);
 
-        return back()->with('success', 'מיפוי הטופס עודכן בהצלחה.');
+        return back()->with('success', __('מיפוי הטופס עודכן בהצלחה.'));
     }
 
     public function destroyMapping(IntegrationFormMapping $mapping): RedirectResponse
@@ -102,7 +102,7 @@ class IntegrationController extends Controller
         $this->requireAdmin();
         $mapping->delete();
 
-        return back()->with('success', 'מיפוי הטופס נמחק בהצלחה.');
+        return back()->with('success', __('מיפוי הטופס נמחק בהצלחה.'));
     }
 
     public function testStorePayload(Request $request, IntegrationConnectionTester $tester): JsonResponse
@@ -193,7 +193,7 @@ class IntegrationController extends Controller
 
         if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded)) {
             throw ValidationException::withMessages([
-                $field => 'יש להזין JSON תקין במבנה אובייקט או מערך.',
+                $field => __('יש להזין JSON תקין במבנה אובייקט או מערך.'),
             ]);
         }
 
@@ -206,16 +206,16 @@ class IntegrationController extends Controller
             'meta' => 'Meta / Facebook / Instagram',
             'google' => 'Google Ads Lead Forms',
             'tiktok' => 'TikTok',
-            'generic' => 'Webhook חיצוני כללי',
+            'generic' => __('Webhook חיצוני כללי'),
         ];
     }
 
     private function statusOptions(): array
     {
         return [
-            'draft' => 'טיוטה',
-            'active' => 'פעיל',
-            'disabled' => 'מושבת',
+            'draft' => __('טיוטה'),
+            'active' => __('פעיל'),
+            'disabled' => __('מושבת'),
         ];
     }
     private function runConnectionTest(Request $request, IntegrationConnectionTester $tester, ?Integration $integration = null): JsonResponse

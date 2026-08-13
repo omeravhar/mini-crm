@@ -76,14 +76,14 @@ class DashboardController extends Controller
         $firstName = trim(explode(' ', trim((string) $fullName))[0] ?? '');
 
         if ($dateTime->hour < 12) {
-            $prefix = 'בוקר טוב';
-            $subtitle = 'הנה תמונת המצב של היום מתוך המערכת.';
+            $prefix = __('בוקר טוב');
+            $subtitle = __('הנה תמונת המצב של היום מתוך המערכת.');
         } elseif ($dateTime->hour < 18) {
-            $prefix = 'צהריים טובים';
-            $subtitle = 'כל מה שצריך כדי להישאר על הקצב של היום.';
+            $prefix = __('צהריים טובים');
+            $subtitle = __('כל מה שצריך כדי להישאר על הקצב של היום.');
         } else {
-            $prefix = 'ערב טוב';
-            $subtitle = 'סיכום מהיר של הפעילות והמעקבים להמשך היום.';
+            $prefix = __('ערב טוב');
+            $subtitle = __('סיכום מהיר של הפעילות והמעקבים להמשך היום.');
         }
 
         return [
@@ -112,7 +112,7 @@ class DashboardController extends Controller
         if ($difference === 0) {
             return [
                 'direction' => 'flat',
-                'label' => 'ללא שינוי מול השבוע שעבר',
+                'label' => __('ללא שינוי מול השבוע שעבר'),
             ];
         }
 
@@ -122,7 +122,10 @@ class DashboardController extends Controller
 
         return [
             'direction' => $difference > 0 ? 'up' : 'down',
-            'label' => sprintf('%d%% %s מהשבוע שעבר', $percentage, $difference > 0 ? 'יותר' : 'פחות'),
+            'label' => __(':percent% :direction מהשבוע שעבר', [
+                'percent' => $percentage,
+                'direction' => $difference > 0 ? __('יותר') : __('פחות'),
+            ]),
         ];
     }
 }

@@ -3,26 +3,26 @@
 @php
     $statusLabels = $statusLabels ?? [];
     $priorityLabels = [
-        'low' => 'נמוכה',
-        'medium' => 'בינונית',
-        'high' => 'גבוהה',
+        'low' => __('נמוכה'),
+        'medium' => __('בינונית'),
+        'high' => __('גבוהה'),
     ];
     $leadTypeLabels = [
-        'new' => 'חדש',
-        'returning' => 'חוזר',
+        'new' => __('חדש'),
+        'returning' => __('חוזר'),
     ];
     $visibilityLabels = [
-        'team' => 'צוות',
-        'private' => 'פרטי',
+        'team' => __('צוות'),
+        'private' => __('פרטי'),
     ];
     $sourceLabels = [
-        'website' => 'אתר אינטרנט',
-        'inbound_call' => 'שיחה נכנסת',
-        'outbound' => 'פנייה יזומה',
-        'referral' => 'הפניה',
-        'event' => 'אירוע',
-        'social' => 'רשתות חברתיות',
-        'partner' => 'שותף',
+        'website' => __('אתר אינטרנט'),
+        'inbound_call' => __('שיחה נכנסת'),
+        'outbound' => __('פנייה יזומה'),
+        'referral' => __('הפניה'),
+        'event' => __('אירוע'),
+        'social' => __('רשתות חברתיות'),
+        'partner' => __('שותף'),
     ];
     $summaryBaseFilters = collect($filters ?? [])
         ->except('status')
@@ -41,19 +41,19 @@
     };
     $summaryCards = [
         [
-            'label' => 'סה"כ בארכיון',
+            'label' => __('סה"כ בארכיון'),
             'count' => $archiveSummary['total'] ?? 0,
             'href' => $summaryCardUrl(),
             'active' => ($filters['status'] ?? '') === '',
         ],
         [
-            'label' => $statusLabels['won'] ?? 'נסגר בהצלחה',
+            'label' => $statusLabels['won'] ?? __('נסגר בהצלחה'),
             'count' => $archiveSummary['won'] ?? 0,
             'href' => $summaryCardUrl('won'),
             'active' => ($filters['status'] ?? '') === 'won',
         ],
         [
-            'label' => 'אבודים / לא רלוונטיים',
+            'label' => __('אבודים / לא רלוונטיים'),
             'count' => $archiveSummary['lost'] ?? 0,
             'href' => $summaryCardUrl('lost'),
             'active' => ($filters['status'] ?? '') === 'lost',
@@ -61,14 +61,14 @@
     ];
 @endphp
 
-@section('pageTitle', 'ארכיון לידים')
-@section('pageSubtitle', 'כל הלידים שהועברו לארכיון, כולל היסטוריית המידע, זמן הארכוב ומי שביצע אותו')
+@section('pageTitle', __('ארכיון לידים'))
+@section('pageSubtitle', __('כל הלידים שהועברו לארכיון, כולל היסטוריית המידע, זמן הארכוב ומי שביצע אותו'))
 
 @section('pageActions')
     <div class="d-flex flex-wrap gap-2 justify-content-end">
-        <a class="btn btn-outline-secondary" href="{{ $activeLeadsRoute }}">לידים פעילים</a>
+        <a class="btn btn-outline-secondary" href="{{ $activeLeadsRoute }}">{{ __('לידים פעילים') }}</a>
         @if ($isAdminArchive)
-            <a class="btn btn-primary" href="{{ route('admin.leads.create') }}">יצירת ליד</a>
+            <a class="btn btn-primary" href="{{ route('admin.leads.create') }}">{{ __('יצירת ליד') }}</a>
         @endif
     </div>
 @endsection
@@ -78,40 +78,40 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-lg-4">
-                    <label class="form-label" for="q">חיפוש</label>
-                    <input class="form-control" id="q" name="q" value="{{ $filters['q'] }}" placeholder="שם, טלפון, מייל, חברה או קמפיין">
+                    <label class="form-label" for="q">{{ __('חיפוש') }}</label>
+                    <input class="form-control" id="q" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('שם, טלפון, מייל, חברה או קמפיין') }}">
                 </div>
                 <div class="col-sm-6 col-lg-2">
-                    <label class="form-label" for="status">סטטוס</label>
+                    <label class="form-label" for="status">{{ __('סטטוס') }}</label>
                     <select class="form-select" id="status" name="status">
-                        <option value="">כל הסטטוסים</option>
+                        <option value="">{{ __('כל הסטטוסים') }}</option>
                         @foreach ($options['statuses'] as $status)
                             <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ $statusLabels[$status] ?? $status }}</option>
                         @endforeach
                     </select>
                 </div>
                     <div class="col-sm-6 col-lg-2">
-                        <label class="form-label" for="owner_id">אחראי</label>
+                        <label class="form-label" for="owner_id">{{ __('אחראי') }}</label>
                         <select class="form-select" id="owner_id" name="owner_id">
-                            <option value="">כל האחראים</option>
-                            <option value="unassigned" @selected($filters['owner_id'] === 'unassigned')>ללא שיוך</option>
+                            <option value="">{{ __('כל האחראים') }}</option>
+                            <option value="unassigned" @selected($filters['owner_id'] === 'unassigned')>{{ __('ללא שיוך') }}</option>
                             @foreach ($users as $user)
                                 <option value="{{ $user->id }}" @selected($filters['owner_id'] === (string) $user->id)>{{ $user->name }}</option>
                             @endforeach
                         </select>
                     </div>
                 <div class="col-sm-6 col-lg-2">
-                    <label class="form-label" for="campaign">קמפיין</label>
+                    <label class="form-label" for="campaign">{{ __('קמפיין') }}</label>
                     <select class="form-select" id="campaign" name="campaign">
-                        <option value="">כל הקמפיינים</option>
+                        <option value="">{{ __('כל הקמפיינים') }}</option>
                         @foreach ($campaignOptions as $campaignValue => $campaignLabel)
                             <option value="{{ $campaignValue }}" @selected($filters['campaign'] === $campaignValue)>{{ $campaignLabel }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-2 d-grid gap-2">
-                    <button class="btn btn-dark" type="submit">סינון</button>
-                    <a class="btn btn-outline-secondary" href="{{ $archiveRoute }}">ניקוי</a>
+                    <button class="btn btn-dark" type="submit">{{ __('סינון') }}</button>
+                    <a class="btn btn-outline-secondary" href="{{ $archiveRoute }}">{{ __('ניקוי') }}</a>
                 </div>
             </div>
         </div>
@@ -275,9 +275,9 @@
             >
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <div class="text-muted small">סה"כ בארכיון</div>
+                    <div class="text-muted small">{{ __('סה"כ בארכיון') }}</div>
                     <div class="archive-summary-card__value">{{ number_format((int) $summaryCards[0]['count']) }}</div>
-                    <div class="archive-summary-card__hint">{{ $summaryCards[0]['active'] ? 'הסינון פעיל' : 'לחיצה לסינון לפי הסטטוס' }}</div>
+                    <div class="archive-summary-card__hint">{{ $summaryCards[0]['active'] ? __('הסינון פעיל') : __('לחיצה לסינון לפי הסטטוס') }}</div>
                 </div>
             </div>
             </a>
@@ -290,9 +290,9 @@
             >
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <div class="text-muted small">נסגרו בהצלחה</div>
+                    <div class="text-muted small">{{ __('נסגרו בהצלחה') }}</div>
                     <div class="archive-summary-card__value">{{ number_format((int) $summaryCards[1]['count']) }}</div>
-                    <div class="archive-summary-card__hint">{{ $summaryCards[1]['active'] ? 'הסינון פעיל' : 'לחיצה לסינון לפי הסטטוס' }}</div>
+                    <div class="archive-summary-card__hint">{{ $summaryCards[1]['active'] ? __('הסינון פעיל') : __('לחיצה לסינון לפי הסטטוס') }}</div>
                 </div>
             </div>
             </a>
@@ -305,9 +305,9 @@
             >
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <div class="text-muted small">אבודים / לא רלוונטיים</div>
+                    <div class="text-muted small">{{ __('אבודים / לא רלוונטיים') }}</div>
                     <div class="archive-summary-card__value">{{ number_format((int) $summaryCards[2]['count']) }}</div>
-                    <div class="archive-summary-card__hint">{{ $summaryCards[2]['active'] ? 'הסינון פעיל' : 'לחיצה לסינון לפי הסטטוס' }}</div>
+                    <div class="archive-summary-card__hint">{{ $summaryCards[2]['active'] ? __('הסינון פעיל') : __('לחיצה לסינון לפי הסטטוס') }}</div>
                 </div>
             </div>
             </a>
@@ -325,7 +325,7 @@
                                 @include('partials.lead-status-badge', ['status' => $lead->status, 'statusLabels' => $statusLabels])
                             </div>
                             <div class="text-muted small mt-2">
-                                {{ $lead->campaign_display ?: 'ללא קמפיין' }}
+                                {{ $lead->campaign_display ?: __('ללא קמפיין') }}
                                 @if ($lead->company)
                                     <span class="mx-1">•</span>{{ $lead->company }}
                                 @endif
@@ -335,11 +335,11 @@
                             </div>
                         </div>
                         <div class="archive-lead-summary__meta">
-                            <div><strong>בארכיון מ:</strong> {{ $lead->formatted_archived_at ?: 'לא זמין' }}</div>
-                            <div><strong>הועבר על ידי:</strong> {{ $lead->archiver?->name ?: 'לא ידוע' }}</div>
-                            <div><strong>אחראי:</strong> {{ $lead->owner?->name ?: 'ללא שיוך' }}</div>
+                            <div><strong>{{ __('בארכיון מ:') }}</strong> {{ $lead->formatted_archived_at ?: __('לא זמין') }}</div>
+                            <div><strong>{{ __('הועבר על ידי:') }}</strong> {{ $lead->archiver?->name ?: __('לא ידוע') }}</div>
+                            <div><strong>{{ __('אחראי:') }}</strong> {{ $lead->owner?->name ?: __('ללא שיוך') }}</div>
                             @if ($lead->archive_reason)
-                                <div><strong>סיבה:</strong> {{ $lead->archive_reason }}</div>
+                                <div><strong>{{ __('סיבה:') }}</strong> {{ $lead->archive_reason }}</div>
                             @endif
                         </div>
                     </div>
@@ -348,71 +348,71 @@
                     <div class="archive-lead-body__grid">
                         <div class="archive-info-grid">
                             <dl class="archive-info-card mb-0">
-                                <dt>פרטי קשר</dt>
+                                <dt>{{ __('פרטי קשר') }}</dt>
                                 <dd>
                                     {{ $lead->full_name }}<br>
-                                    {{ $lead->email ?: 'ללא מייל' }}<br>
-                                    {{ $lead->phone ?: 'ללא טלפון' }}
+                                    {{ $lead->email ?: __('ללא מייל') }}<br>
+                                    {{ $lead->phone ?: __('ללא טלפון') }}
                                 </dd>
-                                <dt>חברה ותפקיד</dt>
-                                <dd>{{ $lead->company ?: 'ללא חברה' }} / {{ $lead->job_title ?: 'ללא תפקיד' }}</dd>
-                                <dt>מקור</dt>
-                                <dd>{{ $sourceLabels[$lead->source] ?? ($lead->source ?: 'לא צוין') }}</dd>
-                                <dt>אתר</dt>
-                                <dd>{{ $lead->website ?: 'ללא אתר' }}</dd>
+                                <dt>{{ __('חברה ותפקיד') }}</dt>
+                                <dd>{{ $lead->company ?: __('ללא חברה') }} / {{ $lead->job_title ?: __('ללא תפקיד') }}</dd>
+                                <dt>{{ __('מקור') }}</dt>
+                                <dd>{{ $sourceLabels[$lead->source] ?? ($lead->source ?: __('לא צוין')) }}</dd>
+                                <dt>{{ __('אתר') }}</dt>
+                                <dd>{{ $lead->website ?: __('ללא אתר') }}</dd>
                             </dl>
 
                             <dl class="archive-info-card mb-0">
-                                <dt>פרטי ליד</dt>
+                                <dt>{{ __('פרטי ליד') }}</dt>
                                 <dd>
-                                    קמפיין: {{ $lead->campaign_display ?: 'ללא קמפיין' }}<br>
-                                    התעניין ב: {{ $lead->interested_in ?: 'לא צוין' }}<br>
-                                    סוג ליד: {{ $leadTypeLabels[$lead->lead_type] ?? $lead->lead_type_label }}<br>
-                                    עדיפות: {{ $priorityLabels[$lead->priority] ?? $lead->priority }}
+                                    {{ __('קמפיין:') }} {{ $lead->campaign_display ?: __('ללא קמפיין') }}<br>
+                                    {{ __('התעניין ב:') }} {{ $lead->interested_in ?: __('לא צוין') }}<br>
+                                    {{ __('סוג ליד:') }} {{ $leadTypeLabels[$lead->lead_type] ?? $lead->lead_type_label }}<br>
+                                    {{ __('עדיפות:') }} {{ $priorityLabels[$lead->priority] ?? $lead->priority }}
                                 </dd>
-                                <dt>שיוך</dt>
+                                <dt>{{ __('שיוך') }}</dt>
                                 <dd>
-                                    אחראי: {{ $lead->owner?->name ?: 'ללא שיוך' }}<br>
-                                    יוצר: {{ $lead->creator?->name ?: 'לא ידוע' }}
+                                    {{ __('אחראי:') }} {{ $lead->owner?->name ?: __('ללא שיוך') }}<br>
+                                    {{ __('יוצר:') }} {{ $lead->creator?->name ?: __('לא ידוע') }}
                                 </dd>
-                                <dt>צינור</dt>
+                                <dt>{{ __('צינור') }}</dt>
                                 <dd>
-                                    Pipeline: {{ $lead->pipeline ?: 'לא צוין' }}<br>
-                                    Stage: {{ $lead->stage ?: 'לא צוין' }}<br>
-                                    נראות: {{ $visibilityLabels[$lead->visibility] ?? $lead->visibility }}
+                                    Pipeline: {{ $lead->pipeline ?: __('לא צוין') }}<br>
+                                    Stage: {{ $lead->stage ?: __('לא צוין') }}<br>
+                                    {{ __('נראות:') }} {{ $visibilityLabels[$lead->visibility] ?? $lead->visibility }}
                                 </dd>
                             </dl>
 
                             <dl class="archive-info-card mb-0">
-                                <dt>תאריכים</dt>
+                                <dt>{{ __('תאריכים') }}</dt>
                                 <dd>
-                                    כניסה: {{ $lead->formatted_entry_at ?: 'לא זמין' }}<br>
-                                    מעקב: {{ $lead->formatted_follow_up ?: 'לא נקבע' }}<br>
-                                    סגירה: {{ optional($lead->closed_at)->format('Y-m-d H:i') ?: 'לא זמין' }}<br>
-                                    ארכוב: {{ $lead->formatted_archived_at ?: 'לא זמין' }}
+                                    {{ __('כניסה:') }} {{ $lead->formatted_entry_at ?: __('לא זמין') }}<br>
+                                    {{ __('מעקב:') }} {{ $lead->formatted_follow_up ?: __('לא נקבע') }}<br>
+                                    {{ __('סגירה:') }} {{ optional($lead->closed_at)->format('Y-m-d H:i') ?: __('לא זמין') }}<br>
+                                    {{ __('ארכוב:') }} {{ $lead->formatted_archived_at ?: __('לא זמין') }}
                                 </dd>
-                                <dt>ערך צפוי</dt>
-                                <dd>{{ $lead->expected_value !== null ? number_format((float) $lead->expected_value, 2) : 'לא הוגדר' }}</dd>
-                                <dt>הוסב ללקוח</dt>
-                                <dd>{{ $lead->customer ? 'כן' : 'לא' }}</dd>
+                                <dt>{{ __('ערך צפוי') }}</dt>
+                                <dd>{{ $lead->expected_value !== null ? number_format((float) $lead->expected_value, 2) : __('לא הוגדר') }}</dd>
+                                <dt>{{ __('הוסב ללקוח') }}</dt>
+                                <dd>{{ $lead->customer ? __('כן') : __('לא') }}</dd>
                             </dl>
 
                             <dl class="archive-info-card mb-0">
-                                <dt>כתובת</dt>
+                                <dt>{{ __('כתובת') }}</dt>
                                 <dd>
-                                    {{ $lead->street ?: 'ללא רחוב' }}<br>
-                                    {{ $lead->city ?: 'ללא עיר' }}<br>
-                                    {{ $lead->zip ?: 'ללא מיקוד' }}<br>
-                                    {{ $lead->country ?: 'ללא מדינה' }}
+                                    {{ $lead->street ?: __('ללא רחוב') }}<br>
+                                    {{ $lead->city ?: __('ללא עיר') }}<br>
+                                    {{ $lead->zip ?: __('ללא מיקוד') }}<br>
+                                    {{ $lead->country ?: __('ללא מדינה') }}
                                 </dd>
-                                <dt>תגיות</dt>
-                                <dd>{{ implode(', ', $lead->tags ?? []) !== '' ? implode(', ', $lead->tags ?? []) : 'ללא תגיות' }}</dd>
-                                <dt>קובץ מצורף</dt>
+                                <dt>{{ __('תגיות') }}</dt>
+                                <dd>{{ implode(', ', $lead->tags ?? []) !== '' ? implode(', ', $lead->tags ?? []) : __('ללא תגיות') }}</dd>
+                                <dt>{{ __('קובץ מצורף') }}</dt>
                                 <dd>
                                     @if ($lead->attachment_path)
-                                        <a href="{{ asset('storage/' . $lead->attachment_path) }}" target="_blank" rel="noopener">פתיחת הקובץ</a>
+                                        <a href="{{ asset('storage/' . $lead->attachment_path) }}" target="_blank" rel="noopener">{{ __('פתיחת הקובץ') }}</a>
                                     @else
-                                        ללא קובץ
+                                        {{ __('ללא קובץ') }}
                                     @endif
                                 </dd>
                             </dl>
@@ -420,19 +420,19 @@
 
                         <div class="d-grid gap-3">
                             <div class="archive-info-card">
-                                <div class="small text-muted mb-2">סיבת ארכוב</div>
-                                <div>{{ $lead->archive_reason ?: 'לא נשמרה סיבה' }}</div>
+                                <div class="small text-muted mb-2">{{ __('סיבת ארכוב') }}</div>
+                                <div>{{ $lead->archive_reason ?: __('לא נשמרה סיבה') }}</div>
                             </div>
                             <div class="archive-info-card">
-                                <div class="small text-muted mb-2">הערות</div>
-                                <div>{{ $lead->notes ?: 'אין הערות שמורות' }}</div>
+                                <div class="small text-muted mb-2">{{ __('הערות') }}</div>
+                                <div>{{ $lead->notes ?: __('אין הערות שמורות') }}</div>
                             </div>
                             <div class="icon-action-group">
-                                <a class="btn btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="עריכה" aria-label="עריכה"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">עריכה</span></a>
+                                <a class="btn btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="{{ __('עריכה') }}" aria-label="{{ __('עריכה') }}"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('עריכה') }}</span></a>
                                 @if (! $lead->customer)
                                     <form method="POST" action="{{ route('leads.convert', $lead) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-outline-success" title="המרה ללקוח" aria-label="המרה ללקוח"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">המרה ללקוח</span></button>
+                                        <button type="submit" class="btn btn-outline-success" title="{{ __('המרה ללקוח') }}" aria-label="{{ __('המרה ללקוח') }}"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">{{ __('המרה ללקוח') }}</span></button>
                                     </form>
                                 @endif
                             </div>
@@ -443,7 +443,7 @@
         @empty
             <div class="card shadow-sm border-0">
                 <div class="card-body text-center py-5 text-muted">
-                    אין לידים בארכיון לפי הסינון שבחרת.
+                    {{ __('אין לידים בארכיון לפי הסינון שבחרת.') }}
                 </div>
             </div>
         @endforelse

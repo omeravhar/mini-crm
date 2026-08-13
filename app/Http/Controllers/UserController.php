@@ -25,7 +25,7 @@ class UserController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'כתובת הדוא"ל או הסיסמה שגויים.',
+                'email' => __('כתובת הדוא"ל או הסיסמה שגויים.'),
             ])->onlyInput('email');
         }
 

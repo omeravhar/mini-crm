@@ -15,11 +15,11 @@
 @if ($todayFollowUpNotifications->isNotEmpty())
     <div class="alert alert-warning alert-dismissible fade show" role="alert">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-            <div class="fw-semibold">תזכורות מעקב להיום</div>
+            <div class="fw-semibold">{{ __('תזכורות מעקב להיום') }}</div>
             @if ($todayFollowUpNotifications->count() > 1)
                 <form method="POST" action="{{ route('notifications.readToday') }}">
                     @csrf
-                    <button class="btn btn-sm btn-outline-dark" type="submit">סמן הכול כנקרא</button>
+                    <button class="btn btn-sm btn-outline-dark" type="submit">{{ __('סמן הכול כנקרא') }}</button>
                 </form>
             @endif
         </div>
@@ -33,11 +33,11 @@
                         @if (data_get($todayNotification->data, 'company'))
                             <span> - {{ data_get($todayNotification->data, 'company') }}</span>
                         @endif
-                        <span class="text-muted"> ({{ data_get($todayNotification->data, 'scheduled_for_display', 'היום') }})</span>
+                        <span class="text-muted"> ({{ data_get($todayNotification->data, 'scheduled_for_display', __('היום')) }})</span>
                     </div>
                     <form method="POST" action="{{ route('notifications.read', $todayNotification) }}">
                         @csrf
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">סמן כנקרא</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">{{ __('סמן כנקרא') }}</button>
                     </form>
                 </li>
             @endforeach
@@ -55,7 +55,7 @@
 
 @if ($errors->any())
     <div class="alert alert-danger">
-        <div class="fw-semibold mb-2">יש לתקן את השגיאות הבאות:</div>
+        <div class="fw-semibold mb-2">{{ __('יש לתקן את השגיאות הבאות:') }}</div>
         <ul class="mb-0">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>

@@ -24,9 +24,9 @@ class MetaIntegrationSynchronizer
         if ($integration->platform !== 'meta') {
             $this->check(
                 $checks,
-                'פלטפורמה',
+                __('פלטפורמה'),
                 'error',
-                'סנכרון Meta זמין רק לחיבורים מסוג Meta / Facebook / Instagram.'
+                __('סנכרון Meta זמין רק לחיבורים מסוג Meta / Facebook / Instagram.')
             );
 
             return $this->result($checks, $forms);
@@ -43,7 +43,7 @@ class MetaIntegrationSynchronizer
             $checks,
             'Callback URL',
             'success',
-            'כתובת הקליטה מוכנה: '.$callbackUrl
+            __('כתובת הקליטה מוכנה: :url', ['url' => $callbackUrl])
         );
 
         $this->check(
@@ -51,8 +51,8 @@ class MetaIntegrationSynchronizer
             'Verify URL',
             filled($verifyToken) ? 'success' : 'warning',
             filled($verifyToken)
-                ? 'יש Verify Token שמוכן לאימות מול Meta: '.$verifyUrl
-                : 'חסר Verify Token. שמור Verify Token משותף ב-META_WEBHOOK_VERIFY_TOKEN או הזן Verify Token בחיבור.'
+                ? __('יש Verify Token שמוכן לאימות מול Meta: :url', ['url' => $verifyUrl])
+                : __('חסר Verify Token. שמור Verify Token משותף ב-META_WEBHOOK_VERIFY_TOKEN או הזן Verify Token בחיבור.')
         );
 
         $this->syncAppWebhookSubscription($integration, $callbackUrl, $checks);
@@ -62,7 +62,7 @@ class MetaIntegrationSynchronizer
                 $checks,
                 'Access Token',
                 'error',
-                'חסר Access Token שמור. קודם שמור token תקף בחיבור ואז הרץ סנכרון Meta.'
+                __('חסר Access Token שמור. קודם שמור token תקף בחיבור ואז הרץ סנכרון Meta.')
             );
 
             return $this->result($checks, $forms);
@@ -79,7 +79,7 @@ class MetaIntegrationSynchronizer
                     $checks,
                     'Access Token',
                     'error',
-                    $this->facebookErrorMessage($meResponse, 'Meta דחתה את ה-Access Token.')
+                    $this->facebookErrorMessage($meResponse, __('Meta דחתה את ה-Access Token.'))
                 );
 
                 return $this->result($checks, $forms);
@@ -89,7 +89,7 @@ class MetaIntegrationSynchronizer
                 $checks,
                 'Access Token',
                 'success',
-                'Meta אישרה את ה-token עבור '.($meResponse->json('name') ?: 'המשתמש המחובר').'.'
+                __('Meta אישרה את ה-token עבור :name.', ['name' => $meResponse->json('name') ?: __('המשתמש המחובר')])
             );
 
             $pages = $this->fetchAvailablePages($accessToken, $checks);
@@ -106,7 +106,7 @@ class MetaIntegrationSynchronizer
                         $checks,
                         'Page ID',
                         'success',
-                        'זוהה דף יחיד מתוך ה-token ונשמר Page ID: '.($page['name'] ?? $pageId).'.'
+                        __('זוהה דף יחיד מתוך ה-token ונשמר Page ID: :page.', ['page' => $page['name'] ?? $pageId])
                     );
                 } else {
                     $this->check(
@@ -114,8 +114,8 @@ class MetaIntegrationSynchronizer
                         'Page ID',
                         'error',
                         $pages === []
-                            ? 'לא הוזן Page ID ולא הצלחנו לשלוף רשימת דפים מה-token.'
-                            : 'לא הוזן Page ID ול-token יש גישה לכמה דפים: '.$this->pageNames($pages).'. הזן את הדף הרצוי והריץ סנכרון שוב.'
+                            ? __('לא הוזן Page ID ולא הצלחנו לשלוף רשימת דפים מה-token.')
+                            : __('לא הוזן Page ID ול-token יש גישה לכמה דפים: :pages. הזן את הדף הרצוי והריץ סנכרון שוב.', ['pages' => $this->pageNames($pages)])
                     );
 
                     return $this->result($checks, $forms);
@@ -130,9 +130,9 @@ class MetaIntegrationSynchronizer
             if (! $pageResponse->successful()) {
                 $this->check(
                     $checks,
-                    'גישה לדף',
+                    __('גישה לדף'),
                     'error',
-                    $this->facebookErrorMessage($pageResponse, 'ה-token לא הצליח לגשת לדף שהוזן.')
+                    $this->facebookErrorMessage($pageResponse, __('ה-token לא הצליח לגשת לדף שהוזן.'))
                 );
 
                 return $this->result($checks, $forms);
@@ -143,9 +143,9 @@ class MetaIntegrationSynchronizer
 
             $this->check(
                 $checks,
-                'גישה לדף',
+                __('גישה לדף'),
                 'success',
-                'ה-token ניגש בהצלחה לדף '.$pageName.'.'
+                __('ה-token ניגש בהצלחה לדף :name.', ['name' => $pageName])
             );
 
             $operationToken = $pageAccessToken ?: $accessToken;
@@ -161,9 +161,9 @@ class MetaIntegrationSynchronizer
             if (! $formsResponse->successful()) {
                 $this->check(
                     $checks,
-                    'טפסי לידים',
+                    __('טפסי לידים'),
                     'error',
-                    $this->facebookErrorMessage($formsResponse, 'Meta לא איפשרה למשוך את רשימת טפסי הלידים.')
+                    $this->facebookErrorMessage($formsResponse, __('Meta לא איפשרה למשוך את רשימת טפסי הלידים.'))
                 );
 
                 return $this->result($checks, $forms);
@@ -173,11 +173,15 @@ class MetaIntegrationSynchronizer
 
             $this->check(
                 $checks,
-                'טפסי לידים',
+                __('טפסי לידים'),
                 $forms === [] ? 'warning' : 'success',
                 $forms === []
-                    ? 'הדף נגיש, אבל Meta לא החזירה טפסי לידים עבורו.'
-                    : 'נמצאו '.$this->formatCount(count($forms), 'טופס', 'טפסים').' ב-Meta: '.$this->formNames($forms).'.'
+                    ? __('הדף נגיש, אבל Meta לא החזירה טפסי לידים עבורו.')
+                    : __('נמצאו :count :form_word ב-Meta: :names.', [
+                        'count' => count($forms),
+                        'form_word' => $this->formatCount(count($forms), __('טופס'), __('טפסים')),
+                        'names' => $this->formNames($forms),
+                    ])
             );
 
             if ($forms !== []) {
@@ -186,9 +190,9 @@ class MetaIntegrationSynchronizer
         } catch (ConnectionException $exception) {
             $this->check(
                 $checks,
-                'תקשורת עם Meta',
+                __('תקשורת עם Meta'),
                 'error',
-                'לא הצלחנו להתחבר ל-Meta מהשרת: '.$exception->getMessage()
+                __('לא הצלחנו להתחבר ל-Meta מהשרת: :error', ['error' => $exception->getMessage()])
             );
         }
 
@@ -217,7 +221,7 @@ class MetaIntegrationSynchronizer
                 $checks,
                 'Meta App Webhook',
                 'warning',
-                'לא הוגדרו META_APP_ID ו-META_APP_SECRET בשרת. לכן הסנכרון יכול לחבר את הדף ל-leadgen, אבל לא יכול לוודא או לרשום את Callback URL ברמת האפליקציה.'
+                __('לא הוגדרו META_APP_ID ו-META_APP_SECRET בשרת. לכן הסנכרון יכול לחבר את הדף ל-leadgen, אבל לא יכול לוודא או לרשום את Callback URL ברמת האפליקציה.')
             );
 
             return;
@@ -228,7 +232,7 @@ class MetaIntegrationSynchronizer
                 $checks,
                 'Meta App Webhook',
                 'warning',
-                'חסר Verify Token. בלי META_WEBHOOK_VERIFY_TOKEN או Verify Token בחיבור אי אפשר לרשום אוטומטית Webhook ברמת האפליקציה.'
+                __('חסר Verify Token. בלי META_WEBHOOK_VERIFY_TOKEN או Verify Token בחיבור אי אפשר לרשום אוטומטית Webhook ברמת האפליקציה.')
             );
 
             return;
@@ -261,7 +265,7 @@ class MetaIntegrationSynchronizer
                     $checks,
                     'Meta App Webhook',
                     'success',
-                    'האפליקציה כבר רשומה ל-Page leadgen עם Callback URL של החיבור הזה.'
+                    __('האפליקציה כבר רשומה ל-Page leadgen עם Callback URL של החיבור הזה.')
                 );
 
                 return;
@@ -270,9 +274,9 @@ class MetaIntegrationSynchronizer
             if ($existingCallback && $existingCallback !== $callbackUrl) {
                 $this->check(
                     $checks,
-                    'Meta App Webhook קיים',
+                    __('Meta App Webhook קיים'),
                     'warning',
-                    'באפליקציה מוגדר Callback URL אחר: '.$existingCallback.'. ננסה לעדכן אותו לכתובת של החיבור הנוכחי.'
+                    __('באפליקציה מוגדר Callback URL אחר: :url. ננסה לעדכן אותו לכתובת של החיבור הנוכחי.', ['url' => $existingCallback])
                 );
             }
         } else {
@@ -280,7 +284,7 @@ class MetaIntegrationSynchronizer
                 $checks,
                 'Meta App Webhook',
                 'warning',
-                $this->facebookErrorMessage($subscriptionsResponse, 'לא הצלחנו לקרוא את ה-Webhooks שמוגדרים באפליקציית Meta. ננסה לרשום אותם מחדש.')
+                $this->facebookErrorMessage($subscriptionsResponse, __('לא הצלחנו לקרוא את ה-Webhooks שמוגדרים באפליקציית Meta. ננסה לרשום אותם מחדש.'))
             );
         }
 
@@ -294,11 +298,11 @@ class MetaIntegrationSynchronizer
 
         $this->check(
             $checks,
-            'רישום Meta App Webhook',
+            __('רישום Meta App Webhook'),
             $subscribeResponse->successful() ? 'success' : 'error',
             $subscribeResponse->successful()
-                ? 'Meta אישרה Webhook ברמת האפליקציה עבור Page leadgen ל-Callback URL הנוכחי.'
-                : $this->facebookErrorMessage($subscribeResponse, 'Meta לא אישרה את רישום ה-Webhook ברמת האפליקציה.')
+                ? __('Meta אישרה Webhook ברמת האפליקציה עבור Page leadgen ל-Callback URL הנוכחי.')
+                : $this->facebookErrorMessage($subscribeResponse, __('Meta לא אישרה את רישום ה-Webhook ברמת האפליקציה.'))
         );
     }
 
@@ -317,9 +321,9 @@ class MetaIntegrationSynchronizer
         if (! $response->successful()) {
             $this->check(
                 $checks,
-                'רשימת דפים',
+                __('רשימת דפים'),
                 'warning',
-                $this->facebookErrorMessage($response, 'לא הצלחנו לשלוף את רשימת הדפים מה-token. אם הוזן Page ID נמשיך לבדוק אותו ישירות.')
+                $this->facebookErrorMessage($response, __('לא הצלחנו לשלוף את רשימת הדפים מה-token. אם הוזן Page ID נמשיך לבדוק אותו ישירות.'))
             );
 
             return [];
@@ -332,11 +336,15 @@ class MetaIntegrationSynchronizer
 
         $this->check(
             $checks,
-            'רשימת דפים',
+            __('רשימת דפים'),
             $pages === [] ? 'warning' : 'success',
             $pages === []
-                ? 'ה-token תקף, אבל לא החזיר דפים זמינים דרך me/accounts.'
-                : 'ה-token רואה '.$this->formatCount(count($pages), 'דף', 'דפים').': '.$this->pageNames($pages).'.'
+                ? __('ה-token תקף, אבל לא החזיר דפים זמינים דרך me/accounts.')
+                : __('ה-token רואה :count :page_word: :names.', [
+                    'count' => count($pages),
+                    'page_word' => $this->formatCount(count($pages), __('דף'), __('דפים')),
+                    'names' => $this->pageNames($pages),
+                ])
         );
 
         return $pages;
@@ -376,18 +384,18 @@ class MetaIntegrationSynchronizer
 
             $this->check(
                 $checks,
-                'בדיקת subscribed_apps',
+                __('בדיקת subscribed_apps'),
                 'success',
                 $subscriptions->isEmpty()
-                    ? 'לא נמצאו חיבורי אפליקציה קיימים לדף. ננסה לחבר את האפליקציה לשדה leadgen.'
-                    : 'נמצאו '.$subscriptions->count().' חיבורי אפליקציה קיימים לדף. ננסה לוודא שגם האפליקציה הנוכחית מחוברת ל-leadgen.'
+                    ? __('לא נמצאו חיבורי אפליקציה קיימים לדף. ננסה לחבר את האפליקציה לשדה leadgen.')
+                    : __('נמצאו :count חיבורי אפליקציה קיימים לדף. ננסה לוודא שגם האפליקציה הנוכחית מחוברת ל-leadgen.', ['count' => $subscriptions->count()])
             );
         } else {
             $this->check(
                 $checks,
-                'בדיקת subscribed_apps',
+                __('בדיקת subscribed_apps'),
                 'warning',
-                $this->facebookErrorMessage($subscriptionsResponse, 'לא הצלחנו לקרוא את רשימת האפליקציות שמחוברות לדף. ננסה לחבר בכל זאת.')
+                $this->facebookErrorMessage($subscriptionsResponse, __('לא הצלחנו לקרוא את רשימת האפליקציות שמחוברות לדף. ננסה לחבר בכל זאת.'))
             );
         }
 
@@ -401,11 +409,11 @@ class MetaIntegrationSynchronizer
 
         $this->check(
             $checks,
-            'חיבור leadgen webhook',
+            __('חיבור leadgen webhook'),
             $success ? 'success' : 'error',
             $success
-                ? 'Meta אישרה חיבור של האפליקציה לדף עבור leadgen. מעכשיו ליד אמיתי או ליד בדיקה אמור להגיע ל-Callback URL.'
-                : $this->facebookErrorMessage($subscribeResponse, 'Meta לא אישרה את חיבור האפליקציה לדף עבור leadgen.')
+                ? __('Meta אישרה חיבור של האפליקציה לדף עבור leadgen. מעכשיו ליד אמיתי או ליד בדיקה אמור להגיע ל-Callback URL.')
+                : $this->facebookErrorMessage($subscribeResponse, __('Meta לא אישרה את חיבור האפליקציה לדף עבור leadgen.'))
         );
     }
 
@@ -469,9 +477,12 @@ class MetaIntegrationSynchronizer
 
         $this->check(
             $checks,
-            'סנכרון מיפויי טפסים',
+            __('סנכרון מיפויי טפסים'),
             'success',
-            'נוצרו '.$created.' מיפויים חדשים ועודכנו '.$updated.' מיפויים קיימים. מיפויים ידניים קיימים לא נדרסו.'
+            __('נוצרו :created מיפויים חדשים ועודכנו :updated מיפויים קיימים. מיפויים ידניים קיימים לא נדרסו.', [
+                'created' => $created,
+                'updated' => $updated,
+            ])
         );
     }
 
@@ -514,7 +525,7 @@ class MetaIntegrationSynchronizer
 
     private function formatCount(int $count, string $singular, string $plural): string
     {
-        return $count.' '.($count === 1 ? $singular : $plural);
+        return $count === 1 ? $singular : $plural;
     }
 
     private function stringValue(mixed $value): ?string
@@ -547,9 +558,9 @@ class MetaIntegrationSynchronizer
         $warnings = collect($checks)->where('status', 'warning')->count();
 
         $summary = match (true) {
-            $errors > 0 => 'סנכרון Meta הסתיים עם שגיאות. החיבור עדיין לא מוכן לקבלת ליד אמיתי באופן מלא.',
-            $warnings > 0 => 'סנכרון Meta הושלם חלקית. יש נקודות שצריך להשלים לפני מעבר מלא ל-production.',
-            default => 'סנכרון Meta הושלם בהצלחה. אפשר לשלוח ליד בדיקה מ-Lead Ads Testing Tool או ליד אמיתי.',
+            $errors > 0 => __('סנכרון Meta הסתיים עם שגיאות. החיבור עדיין לא מוכן לקבלת ליד אמיתי באופן מלא.'),
+            $warnings > 0 => __('סנכרון Meta הושלם חלקית. יש נקודות שצריך להשלים לפני מעבר מלא ל-production.'),
+            default => __('סנכרון Meta הושלם בהצלחה. אפשר לשלוח ליד בדיקה מ-Lead Ads Testing Tool או ליד אמיתי.'),
         };
 
         return [

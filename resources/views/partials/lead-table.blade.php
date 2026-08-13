@@ -35,30 +35,30 @@
                             type="checkbox"
                             value="1"
                             data-lead-select-all
-                            aria-label="בחר את כל הלידים בטבלה"
+                            aria-label="{{ __('בחר את כל הלידים בטבלה') }}"
                         >
                     </th>
                 @endif
                 <th>#</th>
-                <th>שם</th>
+                <th>{{ __('שם') }}</th>
                 @if ($showCompanyColumn)
-                    <th>חברה</th>
+                    <th>{{ __('חברה') }}</th>
                 @endif
-                <th>דוא"ל</th>
-                <th>תאריך כניסה</th>
+                <th>{{ __('דוא"ל') }}</th>
+                <th>{{ __('תאריך כניסה') }}</th>
                 @if ($showInterestedInColumn)
-                    <th>במה התעניין</th>
+                    <th>{{ __('במה התעניין') }}</th>
                 @endif
-                <th>קמפיין</th>
-                <th>סוג ליד</th>
-                <th>אחראי</th>
-                <th>סטטוס</th>
+                <th>{{ __('קמפיין') }}</th>
+                <th>{{ __('סוג ליד') }}</th>
+                <th>{{ __('אחראי') }}</th>
+                <th>{{ __('סטטוס') }}</th>
                 {{-- <th>עדיפות</th> --}}
-                <th>מעקב</th>
+                <th>{{ __('מעקב') }}</th>
                 @if ($showCustomerColumn)
-                    <th>לקוח</th>
+                    <th>{{ __('לקוח') }}</th>
                 @endif
-                <th class="text-end">פעולות</th>
+                <th class="text-end">{{ __('פעולות') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -71,31 +71,31 @@
                                 type="checkbox"
                                 value="{{ $lead->id }}"
                                 data-lead-select-row
-                                aria-label="בחר את {{ $lead->full_name }}"
+                                aria-label="{{ __('בחר את :name', ['name' => $lead->full_name]) }}"
                             >
                         </td>
                     @endif
                     <td>{{ $lead->id }}</td>
                     <td>
                         <div class="fw-semibold">{{ $lead->full_name }}</div>
-                        <div class="text-muted small">{{ $lead->phone ?: 'ללא טלפון' }}</div>
+                        <div class="text-muted small">{{ $lead->phone ?: __('ללא טלפון') }}</div>
                     </td>
                     @if ($showCompanyColumn)
-                        <td>{{ $lead->company ?: 'ללא חברה' }}</td>
+                        <td>{{ $lead->company ?: __('ללא חברה') }}</td>
                     @endif
-                    <td>{{ $lead->email ?: 'ללא דוא"ל' }}</td>
-                    <td>{{ $lead->formatted_entry_at ?: 'לא זמין' }}</td>
+                    <td>{{ $lead->email ?: __('ללא דוא"ל') }}</td>
+                    <td>{{ $lead->formatted_entry_at ?: __('לא זמין') }}</td>
                     @if ($showInterestedInColumn)
-                        <td>{{ $lead->interested_in ?: 'לא צוין' }}</td>
+                        <td>{{ $lead->interested_in ?: __('לא צוין') }}</td>
                     @endif
-                    <td>{{ $lead->campaign_display ?: 'ללא קמפיין' }}</td>
+                    <td>{{ $lead->campaign_display ?: __('ללא קמפיין') }}</td>
                     <td><span class="badge {{ $leadTypeBadgeClasses[$lead->lead_type] ?? 'text-bg-secondary' }}">{{ $lead->lead_type_label }}</span></td>
                     <td class="lead-owner-cell">
                         @if ($showOwnerForm)
                             <form method="POST" action="{{ route('admin.leads.assign', $lead) }}" data-lead-assign-form>
                                 @csrf
                                 <select name="owner_id" class="form-select form-select-sm lead-compact-select" data-lead-owner-select>
-                                    <option value="">ללא שיוך</option>
+                                    <option value="">{{ __('ללא שיוך') }}</option>
                                     @foreach ($users as $user)
                                         <option value="{{ $user->id }}" @selected($lead->owner_id === $user->id)>
                                             {{ $user->name }}
@@ -103,11 +103,11 @@
                                     @endforeach
                                 </select>
                                 <noscript>
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary mt-2">שמירה</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary mt-2">{{ __('שמירה') }}</button>
                                 </noscript>
                             </form>
                         @else
-                            {{ $lead->owner?->name ?: 'ללא שיוך' }}
+                            {{ $lead->owner?->name ?: __('ללא שיוך') }}
                         @endif
                     </td>
                     <td class="lead-status-cell">
@@ -145,36 +145,36 @@
                             </select>
                         </form>
                     </td> --}}
-                    <td>{{ $lead->formatted_follow_up ?: 'לא נקבע' }}</td>
+                    <td>{{ $lead->formatted_follow_up ?: __('לא נקבע') }}</td>
                     @if ($showCustomerColumn)
                         <td>
                             @if ($lead->customer)
-                                <span class="badge text-bg-success">הומר ללקוח</span>
+                                <span class="badge text-bg-success">{{ __('הומר ללקוח') }}</span>
                             @else
-                                <span class="badge text-bg-light border">עדיין לא</span>
+                                <span class="badge text-bg-light border">{{ __('עדיין לא') }}</span>
                             @endif
                         </td>
                     @endif
                     <td class="text-end lead-actions-cell">
                         <div class="icon-action-group lead-actions-group">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="עריכה" aria-label="עריכה"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">עריכה</span></a>
+                            <a class="btn btn-sm btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="{{ __('עריכה') }}" aria-label="{{ __('עריכה') }}"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('עריכה') }}</span></a>
                             @if (! $lead->customer)
                                 <form method="POST" action="{{ route('leads.convert', $lead) }}">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-success" title="המרה ללקוח" aria-label="המרה ללקוח"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">המרה ללקוח</span></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="{{ __('המרה ללקוח') }}" aria-label="{{ __('המרה ללקוח') }}"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">{{ __('המרה ללקוח') }}</span></button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('leads.destroy', $lead) }}" onsubmit="return confirm('למחוק את הליד הזה?');">
+                            <form method="POST" action="{{ route('leads.destroy', $lead) }}" onsubmit="return confirm(@json(__('למחוק את הליד הזה?')));">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger" title="מחיקה" aria-label="מחיקה"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">מחיקה</span></button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('מחיקה') }}" aria-label="{{ __('מחיקה') }}"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('מחיקה') }}</span></button>
                             </form>
                         </div>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ $desktopColumnCount }}" class="text-center text-muted py-4">לא נמצאו לידים.</td>
+                    <td colspan="{{ $desktopColumnCount }}" class="text-center text-muted py-4">{{ __('לא נמצאו לידים.') }}</td>
                 </tr>
             @endforelse
         </tbody>
@@ -194,7 +194,7 @@
                                 value="{{ $lead->id }}"
                                 data-lead-select-row
                             >
-                            <span>בחירה</span>
+                            <span>{{ __('בחירה') }}</span>
                         </label>
                     </div>
                 @endif
@@ -202,18 +202,18 @@
                     <div>
                         <div class="fw-semibold">{{ $lead->full_name }}</div>
                         @if ($showCompanyColumn)
-                            <div class="mobile-record-meta">{{ $lead->company ?: 'ללא חברה' }}</div>
+                            <div class="mobile-record-meta">{{ $lead->company ?: __('ללא חברה') }}</div>
                         @endif
                     </div>
                     <div class="text-start">
                         <div class="small text-muted">#{{ $lead->id }}</div>
-                        <div class="small text-muted">{{ $lead->phone ?: 'ללא טלפון' }}</div>
+                        <div class="small text-muted">{{ $lead->phone ?: __('ללא טלפון') }}</div>
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
                     <div class="flex-grow-1" style="min-width: 150px;">
-                        <div class="small text-muted mb-1">סטטוס</div>
+                        <div class="small text-muted mb-1">{{ __('סטטוס') }}</div>
                         <form method="POST" action="{{ route('leads.quick-update', $lead) }}" data-lead-quick-form>
                             @csrf
                             <select
@@ -251,47 +251,47 @@
                     </div> --}}
                     @if ($showCustomerColumn)
                         @if ($lead->customer)
-                            <span class="badge text-bg-success">הומר ללקוח</span>
+                            <span class="badge text-bg-success">{{ __('הומר ללקוח') }}</span>
                         @else
-                            <span class="badge text-bg-light border">עדיין לא לקוח</span>
+                            <span class="badge text-bg-light border">{{ __('עדיין לא לקוח') }}</span>
                         @endif
                     @endif
                 </div>
 
                 <div class="row g-3">
                     <div class="col-12">
-                        <div class="small text-muted mb-1">דוא"ל</div>
-                        <div>{{ $lead->email ?: 'ללא דוא"ל' }}</div>
+                        <div class="small text-muted mb-1">{{ __('דוא"ל') }}</div>
+                        <div>{{ $lead->email ?: __('ללא דוא"ל') }}</div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="small text-muted mb-1">תאריך כניסה</div>
-                        <div>{{ $lead->formatted_entry_at ?: 'לא זמין' }}</div>
+                        <div class="small text-muted mb-1">{{ __('תאריך כניסה') }}</div>
+                        <div>{{ $lead->formatted_entry_at ?: __('לא זמין') }}</div>
                     </div>
                     @if ($showInterestedInColumn)
                         <div class="col-sm-6">
-                            <div class="small text-muted mb-1">במה התעניין</div>
-                            <div>{{ $lead->interested_in ?: 'לא צוין' }}</div>
+                            <div class="small text-muted mb-1">{{ __('במה התעניין') }}</div>
+                            <div>{{ $lead->interested_in ?: __('לא צוין') }}</div>
                         </div>
                     @endif
                     <div class="col-sm-6">
-                        <div class="small text-muted mb-1">קמפיין</div>
-                        <div>{{ $lead->campaign_display ?: 'ללא קמפיין' }}</div>
+                        <div class="small text-muted mb-1">{{ __('קמפיין') }}</div>
+                        <div>{{ $lead->campaign_display ?: __('ללא קמפיין') }}</div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="small text-muted mb-1">סוג ליד</div>
+                        <div class="small text-muted mb-1">{{ __('סוג ליד') }}</div>
                         <div><span class="badge {{ $leadTypeBadgeClasses[$lead->lead_type] ?? 'text-bg-secondary' }}">{{ $lead->lead_type_label }}</span></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="small text-muted mb-1">מעקב הבא</div>
-                        <div>{{ $lead->formatted_follow_up ?: 'לא נקבע' }}</div>
+                        <div class="small text-muted mb-1">{{ __('מעקב הבא') }}</div>
+                        <div>{{ $lead->formatted_follow_up ?: __('לא נקבע') }}</div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="small text-muted mb-1">אחראי</div>
+                        <div class="small text-muted mb-1">{{ __('אחראי') }}</div>
                         @if ($showOwnerForm)
                             <form method="POST" action="{{ route('admin.leads.assign', $lead) }}" data-lead-assign-form>
                                 @csrf
                                 <select name="owner_id" class="form-select form-select-sm" data-lead-owner-select>
-                                    <option value="">ללא שיוך</option>
+                                    <option value="">{{ __('ללא שיוך') }}</option>
                                     @foreach ($users as $user)
                                         <option value="{{ $user->id }}" @selected($lead->owner_id === $user->id)>
                                             {{ $user->name }}
@@ -299,34 +299,34 @@
                                     @endforeach
                                 </select>
                                 <noscript>
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary mt-2">שמירה</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary mt-2">{{ __('שמירה') }}</button>
                                 </noscript>
                             </form>
                         @else
-                            <div>{{ $lead->owner?->name ?: 'ללא שיוך' }}</div>
+                            <div>{{ $lead->owner?->name ?: __('ללא שיוך') }}</div>
                         @endif
                     </div>
                 </div>
 
                 <div class="icon-action-group table-action-group--mobile">
-                    <a class="btn btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="עריכה" aria-label="עריכה"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">עריכה</span></a>
+                    <a class="btn btn-outline-primary" href="{{ route('leads.edit', $lead) }}" title="{{ __('עריכה') }}" aria-label="{{ __('עריכה') }}"><i class="bi bi-pencil-square icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('עריכה') }}</span></a>
                     @if (! $lead->customer)
                         <form method="POST" action="{{ route('leads.convert', $lead) }}">
                             @csrf
-                            <button type="submit" class="btn btn-outline-success w-100" title="המרה ללקוח" aria-label="המרה ללקוח"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">המרה ללקוח</span></button>
+                            <button type="submit" class="btn btn-outline-success w-100" title="{{ __('המרה ללקוח') }}" aria-label="{{ __('המרה ללקוח') }}"><i class="bi bi-person-check icon-action-icon icon-action-icon--success" aria-hidden="true"></i><span class="visually-hidden">{{ __('המרה ללקוח') }}</span></button>
                         </form>
                     @endif
-                    <form method="POST" action="{{ route('leads.destroy', $lead) }}" onsubmit="return confirm('למחוק את הליד הזה?');">
+                    <form method="POST" action="{{ route('leads.destroy', $lead) }}" onsubmit="return confirm(@json(__('למחוק את הליד הזה?')));">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger w-100" title="מחיקה" aria-label="מחיקה"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">מחיקה</span></button>
+                        <button type="submit" class="btn btn-outline-danger w-100" title="{{ __('מחיקה') }}" aria-label="{{ __('מחיקה') }}"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('מחיקה') }}</span></button>
                     </form>
                 </div>
             </div>
         </div>
     @empty
         <div class="card border-0 shadow-sm">
-            <div class="card-body text-center text-muted py-4">לא נמצאו לידים.</div>
+            <div class="card-body text-center text-muted py-4">{{ __('לא נמצאו לידים.') }}</div>
         </div>
     @endforelse
 </div>

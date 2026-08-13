@@ -14,35 +14,35 @@
     ];
     $metaFormsLibraryUrl = 'https://business.facebook.com/latest/instant_forms/forms';
     $fieldHelp = [
-        'name' => 'שם פנימי אצלכם במערכת. בוחרים אותו ידנית כדי לזהות את החיבור, למשל "Meta Leads Ritzufim".',
-        'platform' => 'הפלטפורמה שממנה יגיעו הלידים. הבחירה קובעת איזה Callback URL יווצר ואיך השרת יפרש את ה-webhook.',
-        'status' => 'Active = השרת יקבל ויעבד לידים. Draft = הכנה בלבד. Disabled = החיבור שמור אבל כבוי.',
-        'verify_token' => 'ב-Meta אפשר לשמור Verify Token בחיבור, אבל אם עובדים עם Meta App אחת מומלץ להגדיר META_WEBHOOK_VERIFY_TOKEN משותף בשרת. ב-Google Ads Lead Forms השדה הזה לא נדרש.',
-        'external_account_id' => 'מזהה החשבון העסקי. ב-Meta זה בדרך כלל Business Manager ID, ובמערכות אחרות זה יכול להיות Advertiser/Account ID.',
-        'external_page_id' => 'מזהה העמוד או ה-asset שממנו יוצאים הלידים. ב-Meta זה חייב להיות ה-Page ID של דף הפייסבוק שמחובר לטופס הלידים. לא מדביקים כאן Business Manager ID, App ID, Instagram ID, Form ID או asset אחר. ב-Google אפשר להשתמש בשדה הזה לצורך Campaign / Customer ID אם אתם רוצים לשמור הקשר נוסף.',
-        'callback_url' => 'זו הכתובת שהפלטפורמה צריכה לקרוא אליה כשהגיע ליד חדש. מעתיקים אותה למסך ה-webhook של הפלטפורמה.',
-        'verify_url' => 'ב-Meta זו כתובת האימות הראשונית של ה-webhook. משתמשים בה יחד עם ה-Verify Token בזמן החיבור.',
-        'access_token' => 'אסימון גישה של הפלטפורמה. ב-Meta אפשר להוציא דרך <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a> או OAuth של האפליקציה. בלי Access Token המערכת לא תוכל למשוך פרטי ליד מלאים מ-Meta.',
-        'refresh_token' => 'אסימון לחידוש Access Token אם הפלטפורמה מספקת אותו. כרגע המערכת שומרת אותו אבל לא מרעננת אוטומטית.',
+        'name' => __('שם פנימי אצלכם במערכת. בוחרים אותו ידנית כדי לזהות את החיבור, למשל "Meta Leads Ritzufim".'),
+        'platform' => __('הפלטפורמה שממנה יגיעו הלידים. הבחירה קובעת איזה Callback URL יווצר ואיך השרת יפרש את ה-webhook.'),
+        'status' => __('Active = השרת יקבל ויעבד לידים. Draft = הכנה בלבד. Disabled = החיבור שמור אבל כבוי.'),
+        'verify_token' => __('ב-Meta אפשר לשמור Verify Token בחיבור, אבל אם עובדים עם Meta App אחת מומלץ להגדיר META_WEBHOOK_VERIFY_TOKEN משותף בשרת. ב-Google Ads Lead Forms השדה הזה לא נדרש.'),
+        'external_account_id' => __('מזהה החשבון העסקי. ב-Meta זה בדרך כלל Business Manager ID, ובמערכות אחרות זה יכול להיות Advertiser/Account ID.'),
+        'external_page_id' => __('מזהה העמוד או ה-asset שממנו יוצאים הלידים. ב-Meta זה חייב להיות ה-Page ID של דף הפייסבוק שמחובר לטופס הלידים. לא מדביקים כאן Business Manager ID, App ID, Instagram ID, Form ID או asset אחר. ב-Google אפשר להשתמש בשדה הזה לצורך Campaign / Customer ID אם אתם רוצים לשמור הקשר נוסף.'),
+        'callback_url' => __('זו הכתובת שהפלטפורמה צריכה לקרוא אליה כשהגיע ליד חדש. מעתיקים אותה למסך ה-webhook של הפלטפורמה.'),
+        'verify_url' => __('ב-Meta זו כתובת האימות הראשונית של ה-webhook. משתמשים בה יחד עם ה-Verify Token בזמן החיבור.'),
+        'access_token' => __('אסימון גישה של הפלטפורמה. ב-Meta אפשר להוציא דרך <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a> או OAuth של האפליקציה. בלי Access Token המערכת לא תוכל למשוך פרטי ליד מלאים מ-Meta.'),
+        'refresh_token' => __('אסימון לחידוש Access Token אם הפלטפורמה מספקת אותו. כרגע המערכת שומרת אותו אבל לא מרעננת אוטומטית.'),
         'webhook_secret' => 'For Google Ads Lead Forms, this is the exact Webhook Key you paste in Google Ads, for example crm123. Google sends it as google_key and the CRM checks that it matches.',
-        'config_json' => 'שדה מתקדם להגדרות נוספות שלא קיבלו שדה נפרד, למשל שם עמוד, מזהים מיוחדים או הערות טכניות.',
-        'notes' => 'הערות פנימיות לצוות: מי יצר את החיבור, מאיפה הגיע ה-token, ומה עוד צריך לזכור.',
-        'edit_sensitive' => 'במסך עריכה אפשר להשאיר שדות סודיים ריקים כדי לשמור את הערך שכבר קיים במערכת.',
-        'external_form_id' => 'מזהה הטופס בפלטפורמה. ב-Meta רואים אותו בתוך Instant Forms או באירוע שמגיע מה-webhook. ב-Google Ads Lead Forms זהו form_id.',
-        'external_form_name' => 'שם ידידותי לטופס בתוך המערכת. אפשר לרשום ידנית כדי לזהות מהר לאיזה קמפיין הוא שייך. ב-Google זה גם משמש fallback ידידותי ברשומות הליד כשב-webhook מגיע רק campaign_id בלי campaign_name.',
-        'default_owner_id' => 'מי יקבל בעלות על לידים שמגיעים מהטופס הזה אם לא מגיע owner אחר מתוך המידע החיצוני.',
-        'field_map_json' => 'מיפוי בין שמות השדות ב-CRM לבין הנתיב שממנו להביא את הערך ב-payload. צד שמאל = שדה אצלכם, צד ימין = נתיב במידע החיצוני. ב-Google אפשר למפות גם שדות מתוך google_fields.COLUMN_ID.',
-        'mapping_notes' => 'הערות פנימיות על הטופס או על המיפוי.',
-        'mapping_active' => 'רק מיפוי פעיל ישמש לעיבוד לידים מהטופס הזה.',
-        'connection_test' => 'כפתור הבדיקה בודק את ההגדרות מול הפלטפורמה שנבחרה. ב-Meta הוא גם בודק token, גישה לעמוד וטפסים. ב-Google הוא בודק שיש Webhook Key והגדרות מקומיות מוכנות.',
+        'config_json' => __('שדה מתקדם להגדרות נוספות שלא קיבלו שדה נפרד, למשל שם עמוד, מזהים מיוחדים או הערות טכניות.'),
+        'notes' => __('הערות פנימיות לצוות: מי יצר את החיבור, מאיפה הגיע ה-token, ומה עוד צריך לזכור.'),
+        'edit_sensitive' => __('במסך עריכה אפשר להשאיר שדות סודיים ריקים כדי לשמור את הערך שכבר קיים במערכת.'),
+        'external_form_id' => __('מזהה הטופס בפלטפורמה. ב-Meta רואים אותו בתוך Instant Forms או באירוע שמגיע מה-webhook. ב-Google Ads Lead Forms זהו form_id.'),
+        'external_form_name' => __('שם ידידותי לטופס בתוך המערכת. אפשר לרשום ידנית כדי לזהות מהר לאיזה קמפיין הוא שייך. ב-Google זה גם משמש fallback ידידותי ברשומות הליד כשב-webhook מגיע רק campaign_id בלי campaign_name.'),
+        'default_owner_id' => __('מי יקבל בעלות על לידים שמגיעים מהטופס הזה אם לא מגיע owner אחר מתוך המידע החיצוני.'),
+        'field_map_json' => __('מיפוי בין שמות השדות ב-CRM לבין הנתיב שממנו להביא את הערך ב-payload. צד שמאל = שדה אצלכם, צד ימין = נתיב במידע החיצוני. ב-Google אפשר למפות גם שדות מתוך google_fields.COLUMN_ID.'),
+        'mapping_notes' => __('הערות פנימיות על הטופס או על המיפוי.'),
+        'mapping_active' => __('רק מיפוי פעיל ישמש לעיבוד לידים מהטופס הזה.'),
+        'connection_test' => __('כפתור הבדיקה בודק את ההגדרות מול הפלטפורמה שנבחרה. ב-Meta הוא גם בודק token, גישה לעמוד וטפסים. ב-Google הוא בודק שיש Webhook Key והגדרות מקומיות מוכנות.'),
     ];
     $renderFieldHelp = function (string $key) use ($fieldHelp): \Illuminate\Support\HtmlString {
         return new \Illuminate\Support\HtmlString('<div class="form-text small">'.$fieldHelp[$key].'</div>');
     };
 @endphp
 
-@section('pageTitle', 'אינטגרציות ולוגי Webhook')
-@section('pageSubtitle', 'ניהול חיבורים, מיפוי טפסים, כתובות callback ולוגי שגיאות')
+@section('pageTitle', __('אינטגרציות ולוגי Webhook'))
+@section('pageSubtitle', __('ניהול חיבורים, מיפוי טפסים, כתובות callback ולוגי שגיאות'))
 
 @section('content')
     <div id="integrationsPageTop"></div>
@@ -123,7 +123,7 @@
 
     @if ($errors->any())
         <div class="alert alert-danger">
-            <div class="fw-semibold mb-2">יש לתקן את השדות הבאים:</div>
+            <div class="fw-semibold mb-2">{{ __('יש לתקן את השדות הבאים:') }}</div>
             <ul class="mb-0 ps-3">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -133,40 +133,40 @@
     @endif
 
     <div class="alert alert-secondary py-2 small">
-        שדות שמסומנים ב-<span class="text-danger">*</span> הם חובה. שדות ללא כוכבית הם אופציונליים כרגע לפי הוולידציה בשרת.
+        {!! __('שדות שמסומנים ב-<span class="text-danger">*</span> הם חובה. שדות ללא כוכבית הם אופציונליים כרגע לפי הוולידציה בשרת.') !!}
     </div>
 
     <div class="row g-4 mb-4">
         <div class="col-12">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white">
-                    <div class="fw-semibold">חיבור חדש</div>
+                    <div class="fw-semibold">{{ __('חיבור חדש') }}</div>
                 </div>
                 <div class="card-body integration-required-markers">
                     <div class="alert alert-info py-2 small mb-3">
-                        שדות חובה בחיבור חדש: שם חיבור, פלטפורמה, סטטוס.
-                        שדות חובה במיפוי טופס: External Form ID.
+                        {{ __('שדות חובה בחיבור חדש: שם חיבור, פלטפורמה, סטטוס.') }}
+                        {{ __('שדות חובה במיפוי טופס: External Form ID.') }}
                     </div>
                     <form method="POST" action="{{ route('admin.integrations.store') }}" data-integration-config-form data-test-url="{{ route('admin.integrations.test') }}">
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label" for="integration_name">שם חיבור</label>
+                                <label class="form-label" for="integration_name">{{ __('שם חיבור') }}</label>
                                 <input class="form-control" id="integration_name" name="name" value="{{ old('name') }}" required>
                                 {{ $renderFieldHelp('name') }}
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label" for="integration_platform">פלטפורמה</label>
+                                <label class="form-label" for="integration_platform">{{ __('פלטפורמה') }}</label>
                                 <select class="form-select" id="integration_platform" name="platform" required>
                                     @foreach ($platformOptions as $platform => $label)
                                         <option value="{{ $platform }}" @selected(old('platform', 'meta') === $platform)>{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 {{ $renderFieldHelp('platform') }}
-                                <div class="form-text">Facebook ו-Instagram משתמשים ב-<span class="font-monospace">meta</span>, Google Ads Lead Forms משתמש ב-<span class="font-monospace">google</span>, ו-TikTok משתמש ב-<span class="font-monospace">tiktok</span>.</div>
+                                <div class="form-text">{!! __('Facebook ו-Instagram משתמשים ב-<span class="font-monospace">meta</span>, Google Ads Lead Forms משתמש ב-<span class="font-monospace">google</span>, ו-TikTok משתמש ב-<span class="font-monospace">tiktok</span>.') !!}</div>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label" for="integration_status">סטטוס</label>
+                                <label class="form-label" for="integration_status">{{ __('סטטוס') }}</label>
                                 <select class="form-select" id="integration_status" name="status" required>
                                     @foreach ($statusOptions as $status => $label)
                                         <option value="{{ $status }}" @selected(old('status', 'draft') === $status)>{{ $label }}</option>
@@ -210,26 +210,26 @@
                                 {{ $renderFieldHelp('config_json') }}
                             </div>
                             <div class="col-12">
-                                <label class="form-label" for="integration_notes">הערות</label>
+                                <label class="form-label" for="integration_notes">{{ __('הערות') }}</label>
                                 <textarea class="form-control" id="integration_notes" name="notes" rows="2"></textarea>
                                 {{ $renderFieldHelp('notes') }}
                             </div>
                             <div class="col-12">
                                 <div class="alert alert-light border mb-0">
-                                    <div class="fw-semibold mb-2">Webhook URL לדוגמה לפי פלטפורמה</div>
+                                    <div class="fw-semibold mb-2">{{ __('Webhook URL לדוגמה לפי פלטפורמה') }}</div>
                                     <div class="small mb-1">Meta / Facebook / Instagram: <span class="font-monospace">{{ $webhookExamples['meta'] }}</span></div>
                                     <div class="small mb-1">Google Ads Lead Forms: <span class="font-monospace">{{ $webhookExamples['google'] }}</span></div>
                                     <div class="small mb-1">TikTok: <span class="font-monospace">{{ $webhookExamples['tiktok'] }}</span></div>
                                     <div class="small mb-2">Generic: <span class="font-monospace">{{ $webhookExamples['generic'] }}</span></div>
-                                    <div class="small text-muted">ב-Meta / Facebook / Instagram משתמשים ב-<span class="font-monospace">/webhooks/meta</span> אחד משותף, והמערכת מנתבת פנימית לפי Page ID ו-Form ID. ב-Google משתמשים ב-<span class="font-monospace">/webhooks/google/...</span>, ולטיקטוק ב-<span class="font-monospace">/webhooks/tiktok/...</span>.</div>
+                                    <div class="small text-muted">{!! __('ב-Meta / Facebook / Instagram משתמשים ב-<span class="font-monospace">/webhooks/meta</span> אחד משותף, והמערכת מנתבת פנימית לפי Page ID ו-Form ID. ב-Google משתמשים ב-<span class="font-monospace">/webhooks/google/...</span>, ולטיקטוק ב-<span class="font-monospace">/webhooks/tiktok/...</span>.') !!}</div>
                                 </div>
                             </div>
                         </div>
                         <div class="mt-3 d-flex justify-content-end gap-2 flex-wrap">
                             <button class="btn btn-outline-secondary" type="button" data-integration-test-button>
-                                בדיקת חיבור
+                                {{ __('בדיקת חיבור') }}
                             </button>
-                            <button class="btn btn-primary" type="submit">יצירת חיבור</button>
+                            <button class="btn btn-primary" type="submit">{{ __('יצירת חיבור') }}</button>
                         </div>
                         <div class="mt-3">
                             {{ $renderFieldHelp('connection_test') }}
@@ -269,22 +269,22 @@
                             <span class="badge text-bg-light border">{{ $platformOptions[$integration->platform] ?? $integration->platform }}</span>
                         </div>
                         <div class="small text-muted">
-                            {{ $integration->webhook_events_count }} אירועים,
-                            {{ $integration->failed_webhook_events_count }} כשלים
+                            {{ __(':count אירועים,', ['count' => $integration->webhook_events_count]) }}
+                            {{ __(':count כשלים', ['count' => $integration->failed_webhook_events_count]) }}
                         </div>
                     </div>
                     <div class="card-body integration-required-markers">
                         <div class="alert alert-info py-2 small mb-3">
-                            שדות חובה בעריכת חיבור: שם חיבור, פלטפורמה, סטטוס.
-                            שדה חובה במיפוי טופס: External Form ID.
+                            {{ __('שדות חובה בעריכת חיבור: שם חיבור, פלטפורמה, סטטוס.') }}
+                            {{ __('שדה חובה במיפוי טופס: External Form ID.') }}
                         </div>
                         @if ($integration->platform === 'meta')
                             <div class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                                 <div class="small">
-                                    כדי להגיע לטופס ב-Meta פתח את ספריית ה-Instant Forms ואתר אותו לפי ה-Form ID שמופיע כאן.
+                                    {{ __('כדי להגיע לטופס ב-Meta פתח את ספריית ה-Instant Forms ואתר אותו לפי ה-Form ID שמופיע כאן.') }}
                                 </div>
                                 <a class="btn btn-sm btn-outline-primary" href="{{ $metaFormsLibraryUrl }}" target="_blank" rel="noopener">
-                                    פתיחת ספריית הטפסים
+                                    {{ __('פתיחת ספריית הטפסים') }}
                                 </a>
                             </div>
                         @elseif ($integration->platform === 'google')
@@ -299,12 +299,12 @@
                             @method('PUT')
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label">שם חיבור</label>
+                                    <label class="form-label">{{ __('שם חיבור') }}</label>
                                     <input class="form-control" name="name" value="{{ $integration->name }}" required>
                                     {{ $renderFieldHelp('name') }}
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label">פלטפורמה</label>
+                                    <label class="form-label">{{ __('פלטפורמה') }}</label>
                                     <select class="form-select" name="platform" required>
                                         @foreach ($platformOptions as $platform => $label)
                                             <option value="{{ $platform }}" @selected($integration->platform === $platform)>{{ $label }}</option>
@@ -313,7 +313,7 @@
                                     {{ $renderFieldHelp('platform') }}
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label">סטטוס</label>
+                                    <label class="form-label">{{ __('סטטוס') }}</label>
                                     <select class="form-select" name="status" required>
                                         @foreach ($statusOptions as $status => $label)
                                             <option value="{{ $status }}" @selected($integration->status === $status)>{{ $label }}</option>
@@ -344,22 +344,22 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Verify URL</label>
                                     {{ $renderFieldHelp('verify_url') }}
-                                    <input class="form-control font-monospace" value="{{ $verifyUrl ?: 'לא נדרש עבור פלטפורמה זו' }}" readonly>
+                                    <input class="form-control font-monospace" value="{{ $verifyUrl ?: __('לא נדרש עבור פלטפורמה זו') }}" readonly>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Access Token</label>
                                     {{ $renderFieldHelp('access_token') }}
-                                    <textarea class="form-control" name="access_token" rows="2" placeholder="השאר ריק כדי לשמור את הערך הקיים"></textarea>
+                                    <textarea class="form-control" name="access_token" rows="2" placeholder="{{ __('השאר ריק כדי לשמור את הערך הקיים') }}"></textarea>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Refresh Token</label>
                                     {{ $renderFieldHelp('refresh_token') }}
-                                    <textarea class="form-control" name="refresh_token" rows="2" placeholder="השאר ריק כדי לשמור את הערך הקיים"></textarea>
+                                    <textarea class="form-control" name="refresh_token" rows="2" placeholder="{{ __('השאר ריק כדי לשמור את הערך הקיים') }}"></textarea>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Google Webhook Key / Webhook Secret</label>
                                     {{ $renderFieldHelp('webhook_secret') }}
-                                    <input class="form-control" name="webhook_secret" placeholder="השאר ריק כדי לשמור את הערך הקיים">
+                                    <input class="form-control" name="webhook_secret" placeholder="{{ __('השאר ריק כדי לשמור את הערך הקיים') }}">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Config JSON</label>
@@ -367,7 +367,7 @@
                                     <textarea class="form-control font-monospace" name="config_json" rows="2">{{ $integration->config ? json_encode($integration->config, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '' }}</textarea>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">הערות</label>
+                                    <label class="form-label">{{ __('הערות') }}</label>
                                     <textarea class="form-control" name="notes" rows="2">{{ $integration->notes }}</textarea>
                                     {{ $renderFieldHelp('notes') }}
                                 </div>
@@ -376,7 +376,7 @@
                                 <div class="small text-muted">
                                     URL Key: <span class="font-monospace">{{ $integration->webhook_key }}</span>
                                     @if ($integration->last_webhook_at)
-                                        <span class="ms-2">עודכן לאחרונה: {{ $integration->last_webhook_at->format('Y-m-d H:i') }}</span>
+                                        <span class="ms-2">{{ __('עודכן לאחרונה:') }} {{ $integration->last_webhook_at->format('Y-m-d H:i') }}</span>
                                     @endif
                                     @if ($integration->last_error_message)
                                         <span class="d-block text-danger mt-1">{{ $integration->last_error_message }}</span>
@@ -385,13 +385,13 @@
                                 <div class="d-flex gap-2 flex-wrap">
                                     @if ($integration->platform === 'meta')
                                         <button class="btn btn-outline-primary" type="button" data-integration-sync-button data-sync-url="{{ route('admin.integrations.meta.sync', $integration) }}">
-                                            סנכרון Meta
+                                            {{ __('סנכרון Meta') }}
                                         </button>
                                     @endif
                                     <button class="btn btn-outline-secondary" type="button" data-integration-test-button>
-                                        בדיקת חיבור
+                                        {{ __('בדיקת חיבור') }}
                                     </button>
-                                    <button class="btn btn-primary" type="submit">שמירת שינויים</button>
+                                    <button class="btn btn-primary" type="submit">{{ __('שמירת שינויים') }}</button>
                                 </div>
                             </div>
                             <div class="mt-3">
@@ -400,10 +400,10 @@
                             </div>
                             <div class="mt-3" data-integration-test-result hidden></div>
                         </form>
-                                    <form method="POST" action="{{ route('admin.integrations.destroy', $integration) }}" onsubmit="return confirm('למחוק את החיבור הזה?');">
+                                    <form method="POST" action="{{ route('admin.integrations.destroy', $integration) }}" onsubmit="return confirm(@json(__('למחוק את החיבור הזה?')));">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn btn-outline-danger" type="submit">מחיקה</button>
+                                        <button class="btn btn-outline-danger" type="submit">{{ __('מחיקה') }}</button>
                                     </form>
                                 </div>
                             </div>
@@ -411,25 +411,25 @@
                         <details class="integration-mappings-disclosure" @if ($showMappingsByDefault) open @endif>
                             <summary class="integration-mappings-summary">
                                 <div>
-                                    <div class="h6 mb-1">טפסים מחוברים ומיפויים</div>
+                                    <div class="h6 mb-1">{{ __('טפסים מחוברים ומיפויים') }}</div>
                                     <div class="small text-muted">
-                                        {{ $mappingCount }} טפסים בסך הכל, {{ $activeMappingCount }} פעילים
+                                        {{ __(':count טפסים בסך הכל, :active פעילים', ['count' => $mappingCount, 'active' => $activeMappingCount]) }}
                                     </div>
                                 </div>
-                                <span class="integration-mappings-summary-badge">פתח / סגור</span>
+                                <span class="integration-mappings-summary-badge">{{ __('פתח / סגור') }}</span>
                             </summary>
 
                             <div class="row g-4">
                             <div class="col-xl-5">
-                                <h2 class="h6 mb-3">מיפוי טפסים</h2>
+                                <h2 class="h6 mb-3">{{ __('מיפוי טפסים') }}</h2>
                                 <div class="table-responsive">
                                     <table class="table table-sm align-middle">
                                         <thead>
                                             <tr>
                                                 <th>Form ID <span class="text-danger">*</span></th>
-                                                <th>שם</th>
-                                                <th>אחראי</th>
-                                                <th>פעיל</th>
+                                                <th>{{ __('שם') }}</th>
+                                                <th>{{ __('אחראי') }}</th>
+                                                <th>{{ __('פעיל') }}</th>
                                                 <th></th>
                                             </tr>
                                         </thead>
@@ -438,23 +438,23 @@
                                                 <tr>
                                                     <td class="font-monospace">{{ $mapping->external_form_id }}</td>
                                                     <td>{{ $mapping->external_form_name ?: '-' }}</td>
-                                                    <td>{{ $mapping->defaultOwner?->name ?: 'ללא שיוך' }}</td>
+                                                    <td>{{ $mapping->defaultOwner?->name ?: __('ללא שיוך') }}</td>
                                                     <td>
                                                         <span class="badge {{ $mapping->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
-                                                            {{ $mapping->is_active ? 'כן' : 'לא' }}
+                                                            {{ $mapping->is_active ? __('כן') : __('לא') }}
                                                         </span>
                                                     </td>
                                                     <td class="text-end">
                                                         <div class="d-flex justify-content-end gap-2 flex-wrap">
                                                             @if ($integration->platform === 'meta')
-                                                                <a class="btn btn-sm btn-outline-primary" href="{{ $metaFormsLibraryUrl }}" target="_blank" rel="noopener" title="פתח את ספריית Instant Forms של Meta וחפש לפי Form ID {{ $mapping->external_form_id }}">
-                                                                    פתח ב-Meta
+                                                                <a class="btn btn-sm btn-outline-primary" href="{{ $metaFormsLibraryUrl }}" target="_blank" rel="noopener" title="{{ __('פתח את ספריית Instant Forms של Meta וחפש לפי Form ID :id', ['id' => $mapping->external_form_id]) }}">
+                                                                    {{ __('פתח ב-Meta') }}
                                                                 </a>
                                                             @endif
-                                                            <form method="POST" action="{{ route('admin.integrations.mappings.destroy', $mapping) }}" onsubmit="return confirm('למחוק את מיפוי הטופס?');">
+                                                            <form method="POST" action="{{ route('admin.integrations.mappings.destroy', $mapping) }}" onsubmit="return confirm(@json(__('למחוק את מיפוי הטופס?')));">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn btn-sm btn-outline-danger" type="submit">מחיקה</button>
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit">{{ __('מחיקה') }}</button>
                                                             </form>
                                                         </div>
                                                     </td>
@@ -474,7 +474,7 @@
                                                             </div>
                                                             <div class="col-md-2">
                                                                 <select class="form-select form-select-sm" name="default_owner_id">
-                                                                    <option value="">ללא שיוך</option>
+                                                                    <option value="">{{ __('ללא שיוך') }}</option>
                                                                     @foreach ($users as $user)
                                                                         <option value="{{ $user->id }}" @selected($mapping->default_owner_id === $user->id)>{{ $user->name }}</option>
                                                                     @endforeach
@@ -485,7 +485,7 @@
                                                                 <div class="form-check pt-2">
                                                                     <input class="form-check-input" id="mapping_active_{{ $mapping->id }}" name="is_active" type="checkbox" value="1" @checked($mapping->is_active)>
                                                                     {{ $renderFieldHelp('mapping_active') }}
-                                                                    <label class="form-check-label small" for="mapping_active_{{ $mapping->id }}">פעיל</label>
+                                                                    <label class="form-check-label small" for="mapping_active_{{ $mapping->id }}">{{ __('פעיל') }}</label>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-12">
@@ -494,17 +494,17 @@
                                                             </div>
                                                             <div class="col-md-10">
                                                                 {{ $renderFieldHelp('mapping_notes') }}
-                                                                <input class="form-control form-control-sm" name="notes" value="{{ $mapping->notes }}" placeholder="הערות">
+                                                                <input class="form-control form-control-sm" name="notes" value="{{ $mapping->notes }}" placeholder="{{ __('הערות') }}">
                                                             </div>
                                                             <div class="col-md-2 d-grid">
-                                                                <button class="btn btn-sm btn-outline-primary" type="submit">עדכון</button>
+                                                                <button class="btn btn-sm btn-outline-primary" type="submit">{{ __('עדכון') }}</button>
                                                             </div>
                                                         </form>
                                                     </td>
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="5" class="text-center text-muted py-3">אין עדיין מיפויים לחיבור זה.</td>
+                                                    <td colspan="5" class="text-center text-muted py-3">{{ __('אין עדיין מיפויים לחיבור זה.') }}</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>
@@ -513,9 +513,9 @@
                             </div>
 
                             <div class="col-xl-7">
-                                <h2 class="h6 mb-3">הוספת מיפוי חדש</h2>
+                                <h2 class="h6 mb-3">{{ __('הוספת מיפוי חדש') }}</h2>
                                 <div class="alert alert-info py-2 small">
-                                    שדה חובה במיפוי טופס: External Form ID.
+                                    {{ __('שדה חובה במיפוי טופס: External Form ID.') }}
                                 </div>
                                 <form method="POST" action="{{ route('admin.integrations.mappings.store', $integration) }}">
                                     @csrf
@@ -527,14 +527,14 @@
                                             {{ $renderFieldHelp('external_form_id') }}
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label">שם טופס</label>
+                                            <label class="form-label">{{ __('שם טופס') }}</label>
                                             <input class="form-control" name="external_form_name" value="{{ (string) old('integration_context') === (string) $integration->id ? old('external_form_name') : '' }}">
                                             {{ $renderFieldHelp('external_form_name') }}
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label">אחראי ברירת מחדל</label>
+                                            <label class="form-label">{{ __('אחראי ברירת מחדל') }}</label>
                                             <select class="form-select" name="default_owner_id">
-                                                <option value="">ללא שיוך</option>
+                                                <option value="">{{ __('ללא שיוך') }}</option>
                                                 @foreach ($users as $user)
                                                     <option value="{{ $user->id }}" @selected((string) old('integration_context') === (string) $integration->id && (string) old('default_owner_id') === (string) $user->id)>{{ $user->name }}</option>
                                                 @endforeach
@@ -545,10 +545,10 @@
                                             <label class="form-label">Field Map JSON</label>
                                             <textarea class="form-control font-monospace" name="field_map_json" rows="3" placeholder='{"email":"email","phone":"phone","company":"company_name"}'>{{ (string) old('integration_context') === (string) $integration->id ? old('field_map_json') : '' }}</textarea>
                                             {{ $renderFieldHelp('field_map_json') }}
-                                            <div class="form-text">הפורמט המומלץ: שדה CRM משמאל, מפתח/נתיב payload מימין.</div>
+                                            <div class="form-text">{{ __('הפורמט המומלץ: שדה CRM משמאל, מפתח/נתיב payload מימין.') }}</div>
                                         </div>
                                         <div class="col-md-9">
-                                            <label class="form-label">הערות</label>
+                                            <label class="form-label">{{ __('הערות') }}</label>
                                             <input class="form-control" name="notes" value="{{ (string) old('integration_context') === (string) $integration->id ? old('notes') : '' }}">
                                             {{ $renderFieldHelp('mapping_notes') }}
                                         </div>
@@ -556,12 +556,12 @@
                                             <div class="form-check mt-4 pt-2">
                                                 <input class="form-check-input" id="create_mapping_active_{{ $integration->id }}" name="is_active" type="checkbox" value="1" @checked((string) old('integration_context') === (string) $integration->id ? old('is_active', '1') : '1')>
                                                 {{ $renderFieldHelp('mapping_active') }}
-                                                <label class="form-check-label" for="create_mapping_active_{{ $integration->id }}">מיפוי פעיל</label>
+                                                <label class="form-check-label" for="create_mapping_active_{{ $integration->id }}">{{ __('מיפוי פעיל') }}</label>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="mt-3 d-flex justify-content-end">
-                                        <button class="btn btn-outline-primary" type="submit">שמירת מיפוי</button>
+                                        <button class="btn btn-outline-primary" type="submit">{{ __('שמירת מיפוי') }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -573,7 +573,7 @@
         @empty
             <div class="col-12">
                 <div class="card shadow-sm border-0">
-                    <div class="card-body text-center text-muted py-5">אין עדיין חיבורים מוגדרים.</div>
+                    <div class="card-body text-center text-muted py-5">{{ __('אין עדיין חיבורים מוגדרים.') }}</div>
                 </div>
             </div>
         @endforelse
@@ -581,7 +581,7 @@
 
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white">
-            <div class="fw-semibold">לוגי Webhook אחרונים</div>
+            <div class="fw-semibold">{{ __('לוגי Webhook אחרונים') }}</div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -589,14 +589,14 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>זמן</th>
-                            <th>חיבור</th>
-                            <th>פלטפורמה</th>
-                            <th>אירוע</th>
+                            <th>{{ __('זמן') }}</th>
+                            <th>{{ __('חיבור') }}</th>
+                            <th>{{ __('פלטפורמה') }}</th>
+                            <th>{{ __('אירוע') }}</th>
                             <th>Form ID</th>
-                            <th>סטטוס</th>
-                            <th>ליד</th>
-                            <th>שגיאה / הערה</th>
+                            <th>{{ __('סטטוס') }}</th>
+                            <th>{{ __('ליד') }}</th>
+                            <th>{{ __('שגיאה / הערה') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -604,7 +604,7 @@
                             <tr>
                                 <td>{{ $event->id }}</td>
                                 <td>{{ optional($event->received_at)->format('Y-m-d H:i') ?: $event->created_at->format('Y-m-d H:i') }}</td>
-                                <td>{{ $event->integration?->name ?: 'לא משויך' }}</td>
+                                <td>{{ $event->integration?->name ?: __('לא משויך') }}</td>
                                 <td>{{ $platformOptions[$event->platform] ?? $event->platform }}</td>
                                 <td>{{ $event->event_type ?: '-' }}</td>
                                 <td class="font-monospace">{{ $event->external_form_id ?: '-' }}</td>
@@ -634,7 +634,7 @@
 
                                     @if (! empty($event->payload))
                                         <details class="mt-2">
-                                            <summary class="text-primary" style="cursor: pointer;">הצג payload שהתקבל</summary>
+                                            <summary class="text-primary" style="cursor: pointer;">{{ __('הצג payload שהתקבל') }}</summary>
                                             <pre class="mt-2 mb-0 p-2 bg-light border rounded small text-wrap">{{ json_encode($event->payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre>
                                         </details>
                                     @endif
@@ -642,7 +642,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center text-muted py-4">אין עדיין אירועי webhook.</td>
+                                <td colspan="9" class="text-center text-muted py-4">{{ __('אין עדיין אירועי webhook.') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -651,8 +651,8 @@
         </div>
     </div>
     <div class="integration-page-scroll-nav" aria-label="Page navigation">
-        <button class="btn btn-sm btn-primary" type="button" data-page-scroll-button="top">לתחילת העמוד</button>
-        <button class="btn btn-sm btn-outline-primary bg-white" type="button" data-page-scroll-button="bottom">לסוף העמוד</button>
+        <button class="btn btn-sm btn-primary" type="button" data-page-scroll-button="top">{{ __('לתחילת העמוד') }}</button>
+        <button class="btn btn-sm btn-outline-primary bg-white" type="button" data-page-scroll-button="bottom">{{ __('לסוף העמוד') }}</button>
     </div>
     <div id="integrationsPageBottom"></div>
 @endsection
@@ -667,10 +667,10 @@
                 info: 'info',
             };
             const statusLabels = {
-                success: 'תקין',
-                warning: 'לתשומת לב',
-                error: 'שגיאה',
-                info: 'מידע',
+                success: @json(__('תקין')),
+                warning: @json(__('לתשומת לב')),
+                error: @json(__('שגיאה')),
+                info: @json(__('מידע')),
             };
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
             const scrollTargets = {
@@ -693,7 +693,7 @@
                     <ul class="list-group list-group-flush mt-3">
                         ${checks.map((check) => {
                             const statusClass = statusClasses[check.status] || 'secondary';
-                            const statusLabel = statusLabels[check.status] || 'מידע';
+                            const statusLabel = statusLabels[check.status] || @json(__('מידע'));
 
                             return `
                                 <li class="list-group-item px-0">
@@ -713,7 +713,7 @@
 
             const renderResult = (container, payload) => {
                 const statusClass = statusClasses[payload.status] || 'secondary';
-                const statusLabel = statusLabels[payload.status] || 'מידע';
+                const statusLabel = statusLabels[payload.status] || @json(__('מידע'));
 
                 container.hidden = false;
                 container.innerHTML = `
@@ -721,7 +721,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                                 <div>
-                                    <div class="fw-semibold">תוצאת בדיקה</div>
+                                    <div class="fw-semibold">{{ __('תוצאת בדיקה') }}</div>
                                     <div class="small text-muted">${escapeHtml(payload.checked_at || '')}</div>
                                 </div>
                                 <span class="badge text-bg-${statusClass}">${escapeHtml(statusLabel)}</span>
@@ -742,7 +742,7 @@
                 container.hidden = false;
                 container.innerHTML = `
                     <div class="alert alert-danger mb-0">
-                        <div class="fw-semibold mb-2">${escapeHtml(message || 'בדיקת החיבור נכשלה.')}</div>
+                        <div class="fw-semibold mb-2">${escapeHtml(message || @json(__('בדיקת החיבור נכשלה.')))}</div>
                         ${validationLines ? `<ul class="mb-0 ps-3">${validationLines}</ul>` : ''}
                     </div>
                 `;
@@ -782,9 +782,9 @@
                 formData.delete('_method');
 
                 button.disabled = true;
-                button.textContent = 'בודק...';
+                button.textContent = @json(__('בודק...'));
                 testResult.hidden = false;
-                testResult.innerHTML = '<div class="alert alert-secondary mb-0">המערכת בודקת את ההגדרות מול השרת...</div>';
+                testResult.innerHTML = @json('<div class="alert alert-secondary mb-0">'.__('המערכת בודקת את ההגדרות מול השרת...').'</div>');
 
                 try {
                     const response = await fetch(testUrl, {
@@ -808,7 +808,7 @@
                     if (!response.ok) {
                         renderError(
                             testResult,
-                            payload?.message || 'בדיקת החיבור נכשלה.',
+                            payload?.message || @json(__('בדיקת החיבור נכשלה.')),
                             payload?.errors || {}
                         );
 
@@ -818,7 +818,7 @@
                     renderResult(testResult, payload);
                 } catch (error) {
                     console.error(error);
-                    renderError(testResult, 'לא הצלחתי לבדוק את החיבור כרגע. בדוק שהשרת יכול לצאת לאינטרנט ונסה שוב.');
+                    renderError(testResult, @json(__('לא הצלחתי לבדוק את החיבור כרגע. בדוק שהשרת יכול לצאת לאינטרנט ונסה שוב.')));
                 } finally {
                     button.disabled = false;
                     button.textContent = originalLabel;
@@ -842,9 +842,9 @@
                 const originalLabel = button.textContent;
 
                 button.disabled = true;
-                button.textContent = 'מסנכרן...';
+                button.textContent = @json(__('מסנכרן...'));
                 testResult.hidden = false;
-                testResult.innerHTML = '<div class="alert alert-secondary mb-0">המערכת בודקת את Meta, מחברת leadgen ומסנכרנת טפסים...</div>';
+                testResult.innerHTML = @json('<div class="alert alert-secondary mb-0">'.__('המערכת בודקת את Meta, מחברת leadgen ומסנכרנת טפסים...').'</div>');
 
                 try {
                     const response = await fetch(syncUrl, {
@@ -867,7 +867,7 @@
                     if (!response.ok) {
                         renderError(
                             testResult,
-                            payload?.message || 'סנכרון Meta נכשל.',
+                            payload?.message || @json(__('סנכרון Meta נכשל.')),
                             payload?.errors || {}
                         );
 
@@ -877,7 +877,7 @@
                     renderResult(testResult, payload);
                 } catch (error) {
                     console.error(error);
-                    renderError(testResult, 'לא הצלחנו להריץ סנכרון מול Meta כרגע. בדוק שהשרת יכול לצאת לאינטרנט ונסה שוב.');
+                    renderError(testResult, @json(__('לא הצלחנו להריץ סנכרון מול Meta כרגע. בדוק שהשרת יכול לצאת לאינטרנט ונסה שוב.')));
                 } finally {
                     button.disabled = false;
                     button.textContent = originalLabel;

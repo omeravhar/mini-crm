@@ -36,7 +36,7 @@ class CustomerController extends Controller
 
         Customer::create($data);
 
-        return redirect()->route('customers.index')->with('success', 'הלקוח נוצר בהצלחה.');
+        return redirect()->route('customers.index')->with('success', __('הלקוח נוצר בהצלחה.'));
     }
 
     public function update(Request $request, Customer $customer)
@@ -50,7 +50,7 @@ class CustomerController extends Controller
 
         $customer->update($data);
 
-        return redirect()->route('customers.index')->with('success', 'הלקוח עודכן בהצלחה.');
+        return redirect()->route('customers.index')->with('success', __('הלקוח עודכן בהצלחה.'));
     }
 
     public function destroy(Customer $customer)
@@ -58,7 +58,7 @@ class CustomerController extends Controller
         $this->authorizeCustomer($customer);
         $customer->delete();
 
-        return redirect()->route('customers.index')->with('success', 'הלקוח נמחק בהצלחה.');
+        return redirect()->route('customers.index')->with('success', __('הלקוח נמחק בהצלחה.'));
     }
 
     private function authorizeCustomer(Customer $customer): User

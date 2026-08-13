@@ -1,27 +1,27 @@
 @extends('layouts.crm')
 
-@section('pageTitle', 'ניהול סטטוסים')
-@section('pageSubtitle', 'יצירה, עדכון ומחיקה של סטטוסים ללידים')
+@section('pageTitle', __('ניהול סטטוסים'))
+@section('pageSubtitle', __('יצירה, עדכון ומחיקה של סטטוסים ללידים'))
 
 @section('content')
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-white">
-            <div class="fw-semibold">סטטוס חדש</div>
+            <div class="fw-semibold">{{ __('סטטוס חדש') }}</div>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('admin.lead-statuses.store') }}" class="row g-3 align-items-end">
                 @csrf
                 <div class="col-md-3">
-                    <label class="form-label" for="name">שם סטטוס</label>
+                    <label class="form-label" for="name">{{ __('שם סטטוס') }}</label>
                     <input class="form-control" id="name" name="name" value="{{ old('name') }}" required>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label" for="slug">מזהה</label>
-                    <input class="form-control" id="slug" name="slug" value="{{ old('slug') }}" placeholder="למשל: waiting_for_quote">
-                    <div class="form-text">אפשר להשאיר ריק, המערכת תייצר מזהה אוטומטי.</div>
+                    <label class="form-label" for="slug">{{ __('מזהה') }}</label>
+                    <input class="form-control" id="slug" name="slug" value="{{ old('slug') }}" placeholder="{{ __('למשל: waiting_for_quote') }}">
+                    <div class="form-text">{{ __('אפשר להשאיר ריק, המערכת תייצר מזהה אוטומטי.') }}</div>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="badge_class">צבע</label>
+                    <label class="form-label" for="badge_class">{{ __('צבע') }}</label>
                     <select class="form-select" id="badge_class" name="badge_class" required>
                         @foreach ($badgeOptions as $class => $label)
                             <option value="{{ $class }}" @selected(old('badge_class', 'text-bg-secondary') === $class)>{{ $label }}</option>
@@ -29,15 +29,15 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="sort_order">סדר</label>
+                    <label class="form-label" for="sort_order">{{ __('סדר') }}</label>
                     <input class="form-control" id="sort_order" name="sort_order" type="number" min="0" max="10000" value="{{ old('sort_order', 100) }}">
                 </div>
                 <div class="col-md-2">
                     <div class="form-check mb-2">
                         <input class="form-check-input" id="is_closed" name="is_closed" type="checkbox" value="1" @checked(old('is_closed'))>
-                        <label class="form-check-label" for="is_closed">סטטוס סגור</label>
+                        <label class="form-check-label" for="is_closed">{{ __('סטטוס סגור') }}</label>
                     </div>
-                    <button class="btn btn-primary w-100" type="submit">יצירת סטטוס</button>
+                    <button class="btn btn-primary w-100" type="submit">{{ __('יצירת סטטוס') }}</button>
                 </div>
             </form>
         </div>
@@ -45,20 +45,20 @@
 
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white">
-            <div class="fw-semibold">סטטוסים קיימים</div>
+            <div class="fw-semibold">{{ __('סטטוסים קיימים') }}</div>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>תצוגה</th>
-                        <th>מזהה</th>
-                        <th>שם</th>
-                        <th>צבע</th>
-                        <th>סדר</th>
-                        <th>סגור</th>
-                        <th>לידים</th>
-                        <th class="text-end">פעולות</th>
+                        <th>{{ __('תצוגה') }}</th>
+                        <th>{{ __('מזהה') }}</th>
+                        <th>{{ __('שם') }}</th>
+                        <th>{{ __('צבע') }}</th>
+                        <th>{{ __('סדר') }}</th>
+                        <th>{{ __('סגור') }}</th>
+                        <th>{{ __('לידים') }}</th>
+                        <th class="text-end">{{ __('פעולות') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,7 +68,7 @@
                             <td>
                                 <span class="badge {{ $status->badge_class }}">{{ $status->name }}</span>
                                 @if ($status->is_system)
-                                    <span class="badge text-bg-light border ms-1">מערכת</span>
+                                    <span class="badge text-bg-light border ms-1">{{ __('מערכת') }}</span>
                                 @endif
                             </td>
                             <td><code>{{ $status->slug }}</code></td>
@@ -95,19 +95,19 @@
                                     @csrf
                                     @method('PUT')
                                 </form>
-                                <button class="btn btn-sm btn-outline-primary" type="submit" form="{{ $formId }}" title="עדכון סטטוס" aria-label="עדכון סטטוס"><i class="bi bi-floppy icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">עדכון סטטוס</span></button>
+                                <button class="btn btn-sm btn-outline-primary" type="submit" form="{{ $formId }}" title="{{ __('עדכון סטטוס') }}" aria-label="{{ __('עדכון סטטוס') }}"><i class="bi bi-floppy icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('עדכון סטטוס') }}</span></button>
 
-                                <form method="POST" action="{{ route('admin.lead-statuses.destroy', $status) }}" class="d-inline" onsubmit="return confirm('למחוק את הסטטוס הזה?');">
+                                <form method="POST" action="{{ route('admin.lead-statuses.destroy', $status) }}" class="d-inline" onsubmit="return confirm('{{ __('למחוק את הסטטוס הזה?') }}');">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" @disabled($status->is_system || $status->leads_count > 0) title="מחיקת סטטוס" aria-label="מחיקת סטטוס"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">מחיקת סטטוס</span></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" @disabled($status->is_system || $status->leads_count > 0) title="{{ __('מחיקת סטטוס') }}" aria-label="{{ __('מחיקת סטטוס') }}"><i class="bi bi-trash3 icon-action-icon" aria-hidden="true"></i><span class="visually-hidden">{{ __('מחיקת סטטוס') }}</span></button>
                                 </form>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">אין עדיין סטטוסים.</td>
+                            <td colspan="8" class="text-center text-muted py-4">{{ __('אין עדיין סטטוסים.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

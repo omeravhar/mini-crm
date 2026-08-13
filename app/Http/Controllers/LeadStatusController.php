@@ -31,7 +31,7 @@ class LeadStatusController extends Controller
 
         if (LeadStatus::where('slug', $data['slug'])->exists()) {
             throw ValidationException::withMessages([
-                'slug' => 'המזהה הזה כבר קיים.',
+                'slug' => __('המזהה הזה כבר קיים.'),
             ]);
         }
 
@@ -44,7 +44,7 @@ class LeadStatusController extends Controller
 
         return redirect()
             ->route('admin.lead-statuses.index')
-            ->with('success', 'הסטטוס נוצר בהצלחה.');
+            ->with('success', __('הסטטוס נוצר בהצלחה.'));
     }
 
     public function update(Request $request, LeadStatus $leadStatus)
@@ -62,7 +62,7 @@ class LeadStatusController extends Controller
 
         return redirect()
             ->route('admin.lead-statuses.index')
-            ->with('success', 'הסטטוס עודכן בהצלחה.');
+            ->with('success', __('הסטטוס עודכן בהצלחה.'));
     }
 
     public function destroy(LeadStatus $leadStatus)
@@ -71,13 +71,13 @@ class LeadStatusController extends Controller
 
         if ($leadStatus->is_system) {
             return back()->withErrors([
-                'status' => 'לא ניתן למחוק סטטוס מערכת.',
+                'status' => __('לא ניתן למחוק סטטוס מערכת.'),
             ]);
         }
 
         if ($leadStatus->leads()->exists()) {
             return back()->withErrors([
-                'status' => 'לא ניתן למחוק סטטוס שיש לידים שמשתמשים בו.',
+                'status' => __('לא ניתן למחוק סטטוס שיש לידים שמשתמשים בו.'),
             ]);
         }
 
@@ -85,7 +85,7 @@ class LeadStatusController extends Controller
 
         return redirect()
             ->route('admin.lead-statuses.index')
-            ->with('success', 'הסטטוס נמחק בהצלחה.');
+            ->with('success', __('הסטטוס נמחק בהצלחה.'));
     }
 
     private function validatedData(Request $request, ?LeadStatus $leadStatus = null): array
@@ -108,13 +108,13 @@ class LeadStatusController extends Controller
     private function badgeOptions(): array
     {
         return [
-            'text-bg-secondary' => 'אפור',
-            'text-bg-primary' => 'כחול',
-            'text-bg-info' => 'תכלת',
-            'text-bg-warning' => 'צהוב',
-            'text-bg-success' => 'ירוק',
-            'text-bg-danger' => 'אדום',
-            'text-bg-dark' => 'כהה',
+            'text-bg-secondary' => __('אפור'),
+            'text-bg-primary' => __('כחול'),
+            'text-bg-info' => __('תכלת'),
+            'text-bg-warning' => __('צהוב'),
+            'text-bg-success' => __('ירוק'),
+            'text-bg-danger' => __('אדום'),
+            'text-bg-dark' => __('כהה'),
         ];
     }
 }

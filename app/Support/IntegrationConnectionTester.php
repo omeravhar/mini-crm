@@ -53,11 +53,11 @@ class IntegrationConnectionTester
 
         $this->check(
             $checks,
-            'סטטוס',
+            __('סטטוס'),
             $status === 'active' ? 'success' : 'warning',
             $status === 'active'
-                ? 'החיבור פעיל ולכן השרת יקבל webhook-ים מ-Meta.'
-                : 'החיבור לא במצב פעיל. Meta יכולה לשלוח webhook, אבל השרת לא יעבד אותו עד שתעביר ל-Active.'
+                ? __('החיבור פעיל ולכן השרת יקבל webhook-ים מ-Meta.')
+                : __('החיבור לא במצב פעיל. Meta יכולה לשלוח webhook, אבל השרת לא יעבד אותו עד שתעביר ל-Active.')
         );
 
         $this->check(
@@ -66,11 +66,11 @@ class IntegrationConnectionTester
             $effectiveVerifyToken !== '' ? 'success' : 'error',
             $effectiveVerifyToken !== ''
                 ? ($verifyToken !== ''
-                    ? 'יש Verify Token. זה הערך שמעתיקים גם למסך ה-Webhooks של Meta בזמן האימות הראשוני.'
+                    ? __('יש Verify Token. זה הערך שמעתיקים גם למסך ה-Webhooks של Meta בזמן האימות הראשוני.')
                     : ($sharedVerifyToken !== ''
-                        ? 'יש Verify Token משותף שמוגדר בשרת דרך META_WEBHOOK_VERIFY_TOKEN.'
-                        : 'יש Verify Token שמור בחיבור הקיים.'))
-                : 'חסר Verify Token. Meta לא תצליח לאמת את ה-webhook בלי ערך זהה גם כאן וגם בצד של Meta.'
+                        ? __('יש Verify Token משותף שמוגדר בשרת דרך META_WEBHOOK_VERIFY_TOKEN.')
+                        : __('יש Verify Token שמור בחיבור הקיים.')))
+                : __('חסר Verify Token. Meta לא תצליח לאמת את ה-webhook בלי ערך זהה גם כאן וגם בצד של Meta.')
         );
 
         $this->check(
@@ -78,8 +78,8 @@ class IntegrationConnectionTester
             'Callback URL',
             $isPersisted ? 'success' : 'info',
             $isPersisted && is_string($callbackUrl) && $callbackUrl !== ''
-                ? 'יש Callback URL אמיתי שאפשר להדביק ב-Meta.'
-                : 'אחרי שמירת החיבור המערכת תיצור Callback URL אמיתי. לפני השמירה זו בדיקה חלקית בלבד.'
+                ? __('יש Callback URL אמיתי שאפשר להדביק ב-Meta.')
+                : __('אחרי שמירת החיבור המערכת תיצור Callback URL אמיתי. לפני השמירה זו בדיקה חלקית בלבד.')
         );
 
         $this->check(
@@ -87,8 +87,8 @@ class IntegrationConnectionTester
             'Verify URL',
             $isPersisted ? 'success' : 'info',
             $isPersisted && is_string($verifyUrl) && $verifyUrl !== ''
-                ? 'יש Verify URL מוכן לאימות מול Meta.'
-                : 'Verify URL אמיתי ייווצר אחרי שמירת החיבור.'
+                ? __('יש Verify URL מוכן לאימות מול Meta.')
+                : __('Verify URL אמיתי ייווצר אחרי שמירת החיבור.')
         );
 
         $this->check(
@@ -96,8 +96,8 @@ class IntegrationConnectionTester
             'Access Token',
             $accessToken !== '' ? 'success' : 'error',
             $accessToken !== ''
-                ? 'יש Access Token. המערכת יכולה לנסות למשוך פרטי ליד מלאים מ-Meta.'
-                : 'חסר Access Token. בלי Access Token המערכת לא תוכל למשוך את פרטי הליד המלאים מ-Meta.'
+                ? __('יש Access Token. המערכת יכולה לנסות למשוך פרטי ליד מלאים מ-Meta.')
+                : __('חסר Access Token. בלי Access Token המערכת לא תוכל למשוך את פרטי הליד המלאים מ-Meta.')
         );
 
         $this->check(
@@ -105,18 +105,18 @@ class IntegrationConnectionTester
             'Page ID / Asset ID',
             $pageId !== '' ? 'success' : 'warning',
             $pageId !== ''
-                ? 'יש Page ID/Asset ID. זה מאפשר לבדוק גישה לעמוד ולטפסים שלו.'
-                : 'מומלץ למלא Page ID / Asset ID כדי לוודא שה-token באמת רואה את העמוד שממנו מגיעים הלידים. ב-Meta זה צריך להיות ה-Page ID של דף הפייסבוק, לא BM ID או asset אחר.'
+                ? __('יש Page ID/Asset ID. זה מאפשר לבדוק גישה לעמוד ולטפסים שלו.')
+                : __('מומלץ למלא Page ID / Asset ID כדי לוודא שה-token באמת רואה את העמוד שממנו מגיעים הלידים. ב-Meta זה צריך להיות ה-Page ID של דף הפייסבוק, לא BM ID או asset אחר.')
         );
 
         if ($integration) {
             $this->check(
                 $checks,
-                'מיפויי טפסים פעילים',
+                __('מיפויי טפסים פעילים'),
                 count($formIds) > 0 ? 'success' : 'warning',
                 count($formIds) > 0
-                    ? 'יש '.count($formIds).' מיפוי/י טפסים פעילים לחיבור הזה.'
-                    : 'אין עדיין מיפוי טפסים פעיל. הלידים יכולים להגיע, אבל לא יהיה שיוך מסודר לפי Form ID.'
+                    ? __(':count מיפוי/י טפסים פעילים לחיבור הזה.', ['count' => count($formIds)])
+                    : __('אין עדיין מיפוי טפסים פעיל. הלידים יכולים להגיע, אבל לא יהיה שיוך מסודר לפי Form ID.')
             );
         }
 
@@ -138,16 +138,16 @@ class IntegrationConnectionTester
             if ($meResponse->successful()) {
                 $this->check(
                     $checks,
-                    'תקינות Access Token',
+                    __('תקינות Access Token'),
                     'success',
-                    'Meta אישרה את ה-token עבור '.($meResponse->json('name') ?: 'המשתמש המחובר').'.'
+                    __('Meta אישרה את ה-token עבור :name.', ['name' => $meResponse->json('name') ?: __('המשתמש המחובר')])
                 );
             } else {
                 $this->check(
                     $checks,
-                    'תקינות Access Token',
+                    __('תקינות Access Token'),
                     'error',
-                    $this->facebookErrorMessage($meResponse, 'Meta דחתה את ה-Access Token.')
+                    $this->facebookErrorMessage($meResponse, __('Meta דחתה את ה-Access Token.'))
                 );
 
                 return $this->result('meta', $checks);
@@ -169,21 +169,21 @@ class IntegrationConnectionTester
                     'Page Access Token',
                     $pageAccessToken ? 'success' : 'warning',
                     $pageAccessToken
-                        ? 'Meta החזירה Page Access Token, ולכן בדיקת טפסי הלידים תרוץ עם token של הדף.'
-                        : 'Meta לא החזירה Page Access Token. אם בדיקת הטפסים תיכשל עם #190, הדבק Access Token של הדף או הרץ סנכרון Meta.'
+                        ? __('Meta החזירה Page Access Token, ולכן בדיקת טפסי הלידים תרוץ עם token של הדף.')
+                        : __('Meta לא החזירה Page Access Token. אם בדיקת הטפסים תיכשל עם #190, הדבק Access Token של הדף או הרץ סנכרון Meta.')
                 );
                 $this->check(
                     $checks,
-                    'גישה לעמוד',
+                    __('גישה לעמוד'),
                     'success',
-                    'ה-token הצליח לגשת לעמוד '.($pageResponse->json('name') ?: $pageId).'.'
+                    __('ה-token הצליח לגשת לעמוד :name.', ['name' => $pageResponse->json('name') ?: $pageId])
                 );
             } else {
                 $this->check(
                     $checks,
-                    'גישה לעמוד',
+                    __('גישה לעמוד'),
                     'error',
-                    $this->facebookErrorMessage($pageResponse, 'ה-token לא הצליח לגשת לעמוד/asset שהוזן.')
+                    $this->facebookErrorMessage($pageResponse, __('ה-token לא הצליח לגשת לעמוד/asset שהוזן.'))
                 );
 
                 return $this->result('meta', $checks);
@@ -198,9 +198,9 @@ class IntegrationConnectionTester
             if (! $formsResponse->successful()) {
                 $this->check(
                     $checks,
-                    'גישה לטפסי לידים',
+                    __('גישה לטפסי לידים'),
                     'error',
-                    $this->facebookErrorMessage($formsResponse, 'Meta לא איפשרה למשוך את רשימת טפסי הלידים עבור העמוד הזה.')
+                    $this->facebookErrorMessage($formsResponse, __('Meta לא איפשרה למשוך את רשימת טפסי הלידים עבור העמוד הזה.'))
                 );
 
                 return $this->result('meta', $checks);
@@ -212,11 +212,11 @@ class IntegrationConnectionTester
 
             $this->check(
                 $checks,
-                'גישה לטפסי לידים',
+                __('גישה לטפסי לידים'),
                 'success',
                 $forms->isNotEmpty()
-                    ? 'Meta החזירה '.$forms->count().' טופס/ים עבור העמוד הזה.'
-                    : 'העמוד נגיש, אבל Meta לא החזירה כרגע טפסי לידים.'
+                    ? __('Meta החזירה :count טופס/ים עבור העמוד הזה.', ['count' => $forms->count()])
+                    : __('העמוד נגיש, אבל Meta לא החזירה כרגע טפסי לידים.')
             );
 
             if ($formIds !== []) {
@@ -229,19 +229,19 @@ class IntegrationConnectionTester
 
                 $this->check(
                     $checks,
-                    'בדיקת Form ID',
+                    __('בדיקת Form ID'),
                     $missingForms === [] ? 'success' : 'error',
                     $missingForms === []
-                        ? 'כל ה-Form ID הפעילים שמוגדרים במערכת נמצאו גם ב-Meta.'
-                        : 'Form ID חסרים או לא נגישים דרך ה-token: '.implode(', ', $missingForms)
+                        ? __('כל ה-Form ID הפעילים שמוגדרים במערכת נמצאו גם ב-Meta.')
+                        : __('Form ID חסרים או לא נגישים דרך ה-token: :list', ['list' => implode(', ', $missingForms)])
                 );
             }
         } catch (ConnectionException $exception) {
             $this->check(
                 $checks,
-                'תקשורת עם Meta',
+                __('תקשורת עם Meta'),
                 'error',
-                'לא הצלחתי להתחבר ל-Meta מהשרת: '.$exception->getMessage()
+                __('לא הצלחתי להתחבר ל-Meta מהשרת: :error', ['error' => $exception->getMessage()])
             );
         }
 
@@ -266,11 +266,11 @@ class IntegrationConnectionTester
 
         $this->check(
             $checks,
-            'סטטוס',
+            __('סטטוס'),
             $status === 'active' ? 'success' : 'warning',
             $status === 'active'
-                ? 'החיבור פעיל ולכן השרת יקבל webhook-ים מ-TikTok.'
-                : 'החיבור לא במצב פעיל. עדכן ל-Active לפני מעבר ל-production.'
+                ? __('החיבור פעיל ולכן השרת יקבל webhook-ים מ-TikTok.')
+                : __('החיבור לא במצב פעיל. עדכן ל-Active לפני מעבר ל-production.')
         );
 
         $this->check(
@@ -278,8 +278,8 @@ class IntegrationConnectionTester
             'Callback URL',
             $isPersisted ? 'success' : 'info',
             $isPersisted
-                ? 'יש Callback URL מוכן להדבקה במסך ה-webhooks של TikTok.'
-                : 'שמור את החיבור כדי לקבל Callback URL אמיתי.'
+                ? __('יש Callback URL מוכן להדבקה במסך ה-webhooks של TikTok.')
+                : __('שמור את החיבור כדי לקבל Callback URL אמיתי.')
         );
 
         $this->check(
@@ -287,8 +287,8 @@ class IntegrationConnectionTester
             'Access Token',
             $accessToken !== '' ? 'success' : 'warning',
             $accessToken !== ''
-                ? 'יש Access Token שמור.'
-                : 'אין Access Token. אם TikTok אצלך דורשת הרשאות API, מומלץ למלא אותו כבר עכשיו.'
+                ? __('יש Access Token שמור.')
+                : __('אין Access Token. אם TikTok אצלך דורשת הרשאות API, מומלץ למלא אותו כבר עכשיו.')
         );
 
         $this->check(
@@ -296,27 +296,27 @@ class IntegrationConnectionTester
             'Asset ID',
             $assetId !== '' ? 'success' : 'warning',
             $assetId !== ''
-                ? 'יש Asset ID/Advertiser ID.'
-                : 'מומלץ למלא Asset ID או Advertiser ID כדי לזהות לאיזה נכס החיבור שייך.'
+                ? __('יש Asset ID/Advertiser ID.')
+                : __('מומלץ למלא Asset ID או Advertiser ID כדי לזהות לאיזה נכס החיבור שייך.')
         );
 
         if ($integration) {
             $activeMappings = $this->normalizeFormIds($config['active_form_ids'] ?? []);
             $this->check(
                 $checks,
-                'מיפויי טפסים פעילים',
+                __('מיפויי טפסים פעילים'),
                 count($activeMappings) > 0 ? 'success' : 'warning',
                 count($activeMappings) > 0
-                    ? 'יש '.count($activeMappings).' מיפוי/י טפסים פעילים.'
-                    : 'אין עדיין מיפוי טפסים פעיל.'
+                    ? __('יש :count מיפוי/י טפסים פעילים.', ['count' => count($activeMappings)])
+                    : __('אין עדיין מיפוי טפסים פעיל.')
             );
         }
 
         $this->check(
             $checks,
-            'בדיקה מול TikTok',
+            __('בדיקה מול TikTok'),
             'info',
-            'כרגע המערכת מבצעת ל-TikTok בדיקת שלמות שדות בלבד. בדיקת API מרחוק נוסיף כשנחבר זרימת fetch ייעודית גם לפלטפורמה הזו.'
+            __('כרגע המערכת מבצעת ל-TikTok בדיקת שלמות שדות בלבד. בדיקת API מרחוק נוסיף כשנחבר זרימת fetch ייעודית גם לפלטפורמה הזו.')
         );
 
         return $this->result('tiktok', $checks);
@@ -340,11 +340,11 @@ class IntegrationConnectionTester
 
         $this->check(
             $checks,
-            'סטטוס',
+            __('סטטוס'),
             $status === 'active' ? 'success' : 'warning',
             $status === 'active'
-                ? 'החיבור פעיל והשרת מוכן לקבל לידים מ-Google Ads.'
-                : 'החיבור לא במצב פעיל. עדכן ל-Active לפני בדיקות מול Google Ads או מעבר ל-production.'
+                ? __('החיבור פעיל והשרת מוכן לקבל לידים מ-Google Ads.')
+                : __('החיבור לא במצב פעיל. עדכן ל-Active לפני בדיקות מול Google Ads או מעבר ל-production.')
         );
 
         $this->check(
@@ -352,8 +352,8 @@ class IntegrationConnectionTester
             'Webhook URL',
             $isPersisted ? 'success' : 'info',
             $isPersisted && is_string($callbackUrl) && $callbackUrl !== ''
-                ? 'יש Callback URL מוכן שאפשר להדביק ב-Google Ads תחת Webhook URL.'
-                : 'אחרי שמירת החיבור המערכת תיצור Callback URL אמיתי שאפשר להזין ב-Google Ads.'
+                ? __('יש Callback URL מוכן שאפשר להדביק ב-Google Ads תחת Webhook URL.')
+                : __('אחרי שמירת החיבור המערכת תיצור Callback URL אמיתי שאפשר להזין ב-Google Ads.')
         );
 
         $this->check(
@@ -369,17 +369,17 @@ class IntegrationConnectionTester
             $activeMappings = $this->normalizeFormIds($config['active_form_ids'] ?? []);
             $this->check(
                 $checks,
-                'מיפויי טפסים פעילים',
+                __('מיפויי טפסים פעילים'),
                 count($activeMappings) > 0 ? 'success' : 'info',
                 count($activeMappings) > 0
-                    ? 'יש '.count($activeMappings).' מיפוי/י טפסים פעילים לחיבור הזה.'
-                    : 'אין עדיין מיפוי טפסים פעיל. זה לא חוסם קבלת webhook, אבל מומלץ כדי לשייך owner ומיפוי שדות לפי form_id.'
+                    ? __(':count מיפוי/י טפסים פעילים לחיבור הזה.', ['count' => count($activeMappings)])
+                    : __('אין עדיין מיפוי טפסים פעיל. זה לא חוסם קבלת webhook, אבל מומלץ כדי לשייך owner ומיפוי שדות לפי form_id.')
             );
         }
 
         $this->check(
             $checks,
-            'בדיקה מול Google Ads',
+            __('בדיקה מול Google Ads'),
             'info',
             'This check validates the local Google Ads Lead Forms settings. In Google Ads, paste the Callback URL into Webhook URL and paste the saved Google Webhook Key / Webhook Secret into Webhook Key.'
         );
@@ -404,11 +404,11 @@ class IntegrationConnectionTester
 
         $this->check(
             $checks,
-            'סטטוס',
+            __('סטטוס'),
             $status === 'active' ? 'success' : 'warning',
             $status === 'active'
-                ? 'החיבור פעיל ומוכן לקבל webhook-ים.'
-                : 'החיבור לא במצב פעיל. עדכן ל-Active כדי שהשרת יעבד את האירועים.'
+                ? __('החיבור פעיל ומוכן לקבל webhook-ים.')
+                : __('החיבור לא במצב פעיל. עדכן ל-Active כדי שהשרת יעבד את האירועים.')
         );
 
         $this->check(
@@ -416,27 +416,27 @@ class IntegrationConnectionTester
             'Callback URL',
             $isPersisted ? 'success' : 'info',
             $isPersisted && is_string($callbackUrl) && $callbackUrl !== ''
-                ? 'יש Callback URL מוכן לשליחה למערכת החיצונית.'
-                : 'אחרי שמירת החיבור ייווצר Callback URL אמיתי.'
+                ? __('יש Callback URL מוכן לשליחה למערכת החיצונית.')
+                : __('אחרי שמירת החיבור ייווצר Callback URL אמיתי.')
         );
 
         if ($integration) {
             $activeMappings = $this->normalizeFormIds($config['active_form_ids'] ?? []);
             $this->check(
                 $checks,
-                'מיפויי טפסים פעילים',
+                __('מיפויי טפסים פעילים'),
                 count($activeMappings) > 0 ? 'success' : 'info',
                 count($activeMappings) > 0
-                    ? 'יש '.count($activeMappings).' מיפוי/י טפסים פעילים.'
-                    : 'אין עדיין מיפוי טפסים פעיל. זה לא חובה, אבל יעזור לסווג טפסים שונים.'
+                    ? __('יש :count מיפוי/י טפסים פעילים.', ['count' => count($activeMappings)])
+                    : __('אין עדיין מיפוי טפסים פעיל. זה לא חובה, אבל יעזור לסווג טפסים שונים.')
             );
         }
 
         $this->check(
             $checks,
-            'בדיקה מול פלטפורמה',
+            __('בדיקה מול פלטפורמה'),
             'info',
-            'ב-Webhook כללי אין API אחיד לבדיקה מרחוק, לכן הבדיקה כאן מאמתת את שלמות ההגדרות המקומיות.'
+            __('ב-Webhook כללי אין API אחיד לבדיקה מרחוק, לכן הבדיקה כאן מאמתת את שלמות ההגדרות המקומיות.')
         );
 
         return $this->result('generic', $checks);
@@ -454,9 +454,9 @@ class IntegrationConnectionTester
 
         $this->check(
             $checks,
-            'שימוש בערכים שמורים',
+            __('שימוש בערכים שמורים'),
             'info',
-            'השדות הבאים נבדקו מתוך הערכים שכבר שמורים במערכת כי הם הושארו ריקים בטופס: '.implode(', ', $usedStoredFields)
+            __('השדות הבאים נבדקו מתוך הערכים שכבר שמורים במערכת כי הם הושארו ריקים בטופס: :list', ['list' => implode(', ', $usedStoredFields)])
         );
     }
 
@@ -482,9 +482,9 @@ class IntegrationConnectionTester
         $warnings = collect($checks)->where('status', 'warning')->count();
 
         $summary = match (true) {
-            $errors > 0 => 'נמצאו חסרים או שגיאות שמונעים בדיקה מלאה או קליטת לידים תקינה.',
-            $warnings > 0 => 'החיבור כמעט מוכן, אבל יש עוד כמה נקודות שכדאי להשלים לפני עבודה מלאה.',
-            default => 'הבדיקות עברו בהצלחה והחיבור נראה תקין.',
+            $errors > 0 => __('נמצאו חסרים או שגיאות שמונעים בדיקה מלאה או קליטת לידים תקינה.'),
+            $warnings > 0 => __('החיבור כמעט מוכן, אבל יש עוד כמה נקודות שכדאי להשלים לפני עבודה מלאה.'),
+            default => __('הבדיקות עברו בהצלחה והחיבור נראה תקין.'),
         };
 
         return [

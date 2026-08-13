@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+@php $dir = in_array(app()->getLocale(), config('locales.rtl')) ? 'rtl' : 'ltr'; @endphp
+<html lang="{{ app()->getLocale() }}" dir="{{ $dir }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('pageTitle', config('app.name', 'EasyCRM'))</title>
     <link rel="icon" href="{{ asset('assets/img/easycrm-mark.svg') }}" type="image/svg+xml">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.rtl.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap{{ $dir === 'rtl' ? '.rtl' : '' }}.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         body {
             background: #f4f6fb;
-            text-align: right;
+            text-align: start;
         }
         .desktop-sidebar {
             min-height: calc(100vh - 56px);
@@ -493,9 +494,9 @@
         $appSlogan = config('app.slogan', 'Exactly What You Need');
         $appLogo = asset('assets/img/easycrm-logo.svg');
         $roleLabels = [
-            'admin' => 'מנהל',
-            'editor' => 'עורך',
-            'viewer' => 'צופה',
+            'admin' => __('מנהל'),
+            'editor' => __('עורך'),
+            'viewer' => __('צופה'),
         ];
     @endphp
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
@@ -515,13 +516,27 @@
                 </a>
             </div>
             <div class="d-flex align-items-center gap-2 gap-lg-3 text-white navbar-user order-1">
+                <div class="dropdown">
+                    <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {{ config('locales.available')[app()->getLocale()] ?? app()->getLocale() }}
+                    </button>
+                    <ul class="dropdown-menu">
+                        @foreach (config('locales.available') as $localeCode => $localeLabel)
+                            <li>
+                                <a class="dropdown-item {{ app()->getLocale() === $localeCode ? 'active' : '' }}" href="{{ route('locale.switch', $localeCode) }}">
+                                    {{ $localeLabel }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
                 <div class="small text-end">
                     <div>{{ auth()->user()->name }}</div>
                     <div class="text-white-50">{{ $roleLabels[auth()->user()->role] ?? auth()->user()->role }}</div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="btn btn-outline-light btn-sm" type="submit">התנתקות</button>
+                    <button class="btn btn-outline-light btn-sm" type="submit">{{ __('התנתקות') }}</button>
                 </form>
             </div>
         </div>
@@ -573,12 +588,12 @@
             <div class="lead-assignment-toast login-open-leads-toast" data-login-open-leads-toast>
                 <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
-                        <div class="lead-assignment-toast__title">שלום {{ $loginOpenLeadsPopup['name'] }}</div>
+                        <div class="lead-assignment-toast__title">{{ __('שלום :name', ['name' => $loginOpenLeadsPopup['name']]) }}</div>
                         <div class="lead-assignment-toast__details">
                             <div>
-                                יש לך
+                                {{ __('יש לך') }}
                                 <span class="login-open-leads-toast__count">{{ $loginOpenLeadsPopup['open_leads_count'] }}</span>
-                                לידים פתוחים שממתינים לטיפולך
+                                {{ __('לידים פתוחים שממתינים לטיפולך') }}
                             </div>
                         </div>
                     </div>
@@ -586,7 +601,7 @@
                         type="button"
                         class="lead-assignment-toast__close"
                         data-login-open-leads-toast-close
-                        aria-label="סגירה"
+                        aria-label="{{ __('סגירה') }}"
                     >×</button>
                 </div>
             </div>
@@ -713,12 +728,12 @@
 
                     const title = document.createElement('div');
                     title.className = 'lead-assignment-toast__title';
-                    title.textContent = 'ליד חדש שויך אליך';
+                    title.textContent = @json(__('ליד חדש שויך אליך'));
 
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.className = 'lead-assignment-toast__close';
-                    closeButton.setAttribute('aria-label', 'סגירה');
+                    closeButton.setAttribute('aria-label', @json(__('סגירה')));
                     closeButton.textContent = '×';
                     closeButton.addEventListener('click', () => removeToast(toast));
 
@@ -727,17 +742,17 @@
 
                     const leadName = document.createElement('div');
                     leadName.className = 'lead-assignment-toast__lead mt-2';
-                    leadName.textContent = notification.lead_name || 'ליד ללא שם';
+                    leadName.textContent = notification.lead_name || @json(__('ליד ללא שם'));
                     toast.appendChild(leadName);
 
                     const details = document.createElement('div');
                     details.className = 'lead-assignment-toast__details';
-                    addDetail(details, 'חברה', notification.company);
-                    addDetail(details, 'טלפון', notification.lead_phone);
-                    addDetail(details, 'דוא"ל', notification.lead_email);
-                    addDetail(details, 'התעניינות', notification.interested_in);
-                    addDetail(details, 'קמפיין', notification.campaign);
-                    addDetail(details, 'כניסה', notification.entry_at_display);
+                    addDetail(details, @json(__('חברה')), notification.company);
+                    addDetail(details, @json(__('טלפון')), notification.lead_phone);
+                    addDetail(details, @json(__('דוא"ל')), notification.lead_email);
+                    addDetail(details, @json(__('התעניינות')), notification.interested_in);
+                    addDetail(details, @json(__('קמפיין')), notification.campaign);
+                    addDetail(details, @json(__('field.entry_at')), notification.entry_at_display);
                     toast.appendChild(details);
 
                     if (notification.lead_url) {
@@ -747,7 +762,7 @@
                         const link = document.createElement('a');
                         link.className = 'btn btn-sm btn-primary';
                         link.href = notification.lead_url;
-                        link.textContent = 'פתיחת הליד';
+                        link.textContent = @json(__('פתיחת הליד'));
                         actions.appendChild(link);
                         toast.appendChild(actions);
                     }

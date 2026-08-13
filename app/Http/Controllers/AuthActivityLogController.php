@@ -119,18 +119,18 @@ class AuthActivityLogController extends Controller
     private function eventOptions(): array
     {
         return [
-            AuthActivityLog::LOGIN_SUCCESS => 'התחברות מוצלחת',
-            AuthActivityLog::LOGIN_FAILED => 'כשלון התחברות',
-            AuthActivityLog::LOGOUT => 'התנתקות',
+            AuthActivityLog::LOGIN_SUCCESS => __('התחברות מוצלחת'),
+            AuthActivityLog::LOGIN_FAILED => __('כשלון התחברות'),
+            AuthActivityLog::LOGOUT => __('התנתקות'),
         ];
     }
 
     private function failureReasonLabels(): array
     {
         return [
-            'invalid_password' => 'סיסמה שגויה',
-            'user_not_found' => 'משתמש לא קיים',
-            'validation_error' => 'שגיאת ולידציה',
+            'invalid_password' => __('סיסמה שגויה'),
+            'user_not_found' => __('משתמש לא קיים'),
+            'validation_error' => __('שגיאת ולידציה'),
         ];
     }
 }

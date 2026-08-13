@@ -301,7 +301,6 @@ svg {
     border-radius: var(--filters-card-radius);
     box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
     padding: var(--filters-card-padding);
-    direction: rtl;
 }
 
 .children-filters-card::before{
@@ -327,7 +326,7 @@ svg {
 }
 
 .children-page-title-wrap{
-    text-align: right;
+    text-align: start;
 }
 
 .children-page-title{
@@ -498,7 +497,7 @@ svg {
     border-radius: 18px;
     min-width: 240px;
     width: min(100%, 320px);
-    text-align: right;
+    text-align: start;
 }
 
 .active-filters-box strong{

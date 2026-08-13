@@ -5,5 +5,5 @@
 @endphp
 
 <span class="badge {{ $statusClasses[$status] ?? 'text-bg-secondary' }}">
-    {{ $statusLabels[$status] ?? $status ?? 'ללא סטטוס' }}
+    {{ $statusLabels[$status] ?? $status ?? __('ללא סטטוס') }}
 </span>

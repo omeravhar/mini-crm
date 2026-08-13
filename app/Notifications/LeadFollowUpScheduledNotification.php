@@ -34,7 +34,7 @@ class LeadFollowUpScheduledNotification extends Notification
             'scheduled_for_date' => $this->scheduledAt->copy()->toDateString(),
             'scheduled_for_display' => $this->lead->formatted_follow_up,
             'lead_url' => route('leads.edit', $this->lead),
-            'message' => 'נקבע מעקב לליד ' . $this->lead->full_name,
+            'message' => __('נקבע מעקב לליד :name', ['name' => $this->lead->full_name]),
         ];
     }
 }

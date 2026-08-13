@@ -23,8 +23,10 @@ class LeadFollowUpInviteMail extends Mailable implements ShouldQueue
 
     public function build(): static
     {
+        app()->setLocale('he');
+
         return $this
-            ->subject('פגישת מעקב לליד: ' . $this->lead->full_name)
+            ->subject(__('פגישת מעקב לליד: :name', ['name' => $this->lead->full_name]))
             ->view('emails.leads.follow-up-invite')
             ->with([
                 'lead' => $this->lead,
@@ -48,11 +50,11 @@ class LeadFollowUpInviteMail extends Mailable implements ShouldQueue
         $endAtUtc = $this->scheduledAt->copy()->addHour()->utc();
 
         $description = implode("\n", [
-            'פגישת מעקב עבור הליד: ' . $this->lead->full_name,
-            'חברה: ' . ($this->lead->company ?: 'ללא חברה'),
-            'טלפון: ' . ($this->lead->phone ?: 'לא הוזן'),
-            'דוא"ל: ' . $this->lead->email,
-            'קישור לליד: ' . $leadUrl,
+            __('פגישת מעקב עבור הליד: :name', ['name' => $this->lead->full_name]),
+            __('חברה: :company', ['company' => $this->lead->company ?: __('ללא חברה')]),
+            __('טלפון: :phone', ['phone' => $this->lead->phone ?: __('לא הוזן')]),
+            __('דוא"ל: :email', ['email' => $this->lead->email]),
+            __('קישור לליד: :url', ['url' => $leadUrl]),
         ]);
 
         $lines = [
@@ -68,7 +70,7 @@ class LeadFollowUpInviteMail extends Mailable implements ShouldQueue
             'DTSTAMP:' . now('UTC')->format('Ymd\THis\Z'),
             'DTSTART:' . $startAtUtc->format('Ymd\THis\Z'),
             'DTEND:' . $endAtUtc->format('Ymd\THis\Z'),
-            'SUMMARY:' . $this->escapeIcsText('מעקב ליד: ' . $this->lead->full_name),
+            'SUMMARY:' . $this->escapeIcsText(__('מעקב ליד: :name', ['name' => $this->lead->full_name])),
             'DESCRIPTION:' . $this->escapeIcsText($description),
             'LOCATION:' . $this->escapeIcsText('CRM'),
             'ORGANIZER;CN=' . $this->escapeIcsText($organizerName) . ':mailto:' . $organizerEmail,

@@ -25,7 +25,7 @@ class NotificationController extends Controller
             $notification->markAsRead();
         }
 
-        return back()->with('success', 'ההתראה סומנה כנקראה.');
+        return back()->with('success', __('ההתראה סומנה כנקראה.'));
     }
 
     public function markTodayLeadRemindersAsRead(Request $request): RedirectResponse
@@ -40,7 +40,7 @@ class NotificationController extends Controller
 
         $notifications->each->markAsRead();
 
-        return back()->with('success', 'התזכורות של היום סומנו כנקראו.');
+        return back()->with('success', __('התזכורות של היום סומנו כנקראו.'));
     }
 
     public function leadAssignmentPopups(Request $request): JsonResponse

@@ -82,7 +82,7 @@ class DevEngineService
         if (in_array($status, $requiredReasonStatuses, true) && $reason === '') {
             throw $this->engineError('archive_reason_required', 'Archive reason is required for the selected status.', [
                 'field'   => 'archive_reason',
-                'message' => 'יש למלא סיבה לפני העברת הליד לארכיון.',
+                'message' => __('יש למלא סיבה לפני העברת הליד לארכיון.'),
             ]);
         }
 
