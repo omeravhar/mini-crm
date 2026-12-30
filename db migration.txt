@@ -1,0 +1,13 @@
+-- הוספת שדה "מאשר הזמנות" למשתמשים
+ALTER TABLE `users`
+  ADD `is_order_approver` TINYINT(1) NOT NULL DEFAULT '0' AFTER `role`;
+
+-- הוספת שדות אישור להזמנות
+ALTER TABLE `orders`
+  ADD `requested_by` BIGINT UNSIGNED NULL AFTER `status`;
+
+ALTER TABLE `orders`
+  ADD `approved_by` BIGINT UNSIGNED NULL AFTER `requested_by`;
+
+ALTER TABLE `orders`
+  ADD `approved_at` TIMESTAMP NULL AFTER `approved_by`;

@@ -22,6 +22,15 @@
         'new' => 'text-bg-info',
         'returning' => 'text-bg-warning',
     ];
+    $currentSort = $filters['sort'] ?? 'date';
+    $currentDirection = $filters['direction'] ?? 'desc';
+    $sortUrl = function (string $sort) use ($filters): string {
+        $query = collect($filters)->filter(fn ($value) => filled($value))->all();
+        $query['sort'] = $sort;
+        $query['direction'] = (($filters['sort'] ?? 'date') === $sort && ($filters['direction'] ?? 'desc') === 'asc') ? 'desc' : 'asc';
+        return route('admin.leads.index') . '?' . http_build_query($query);
+    };
+    $sortIndicator = fn (string $sort): string => $currentSort === $sort ? (($currentDirection === 'asc') ? ' ↑' : ' ↓') : '';
 @endphp
 
 <div class="table-responsive d-none d-lg-block lead-table-responsive">
@@ -77,7 +86,7 @@
                     @endif
                     <td>{{ $lead->id }}</td>
                     <td>
-                        <div class="fw-semibold">{{ $lead->full_name }}</div>
+                        <a class="fw-semibold text-decoration-none" href="{{ route('leads.show', $lead) }}">{{ $lead->full_name }}</a>
                         <div class="text-muted small">{{ $lead->phone ?: __('ללא טלפון') }}</div>
                     </td>
                     @if ($showCompanyColumn)

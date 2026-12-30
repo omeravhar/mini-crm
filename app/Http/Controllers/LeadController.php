@@ -129,6 +129,26 @@ class LeadController extends Controller
         return view('leads.index', $data);
     }
 
+    public function kanban()
+    {
+        $user = $this->user();
+        $query = Lead::query()->with('owner')->activeRecords()->latest();
+
+        if (! $user?->isAdmin()) {
+            $query->where(function ($scope) use ($user) {
+                $scope->where('owner_id', $user?->id)->orWhere('created_by', $user?->id);
+            });
+        }
+
+        $leads = $query->take(500)->get();
+
+        return view('leads.kanban', [
+            'leadsByStatus' => $leads->groupBy('status'),
+            'statuses' => LeadStatus::statusRowsForDisplay(),
+            'statusLabels' => $this->statusLabels(),
+        ]);
+    }
+
     public function myLeads(Request $request)
     {
         $user = $this->user();
@@ -146,6 +166,16 @@ class LeadController extends Controller
     public function archive(Request $request)
     {
         return view('leads.archive', $this->archivedLeadsData($request, $this->user()));
+    }
+
+    public function show(Lead $lead)
+    {
+        $this->authorizeLead($lead);
+
+        return view('leads.show', [
+            'lead' => $lead->load(['owner', 'creator', 'customer']),
+            'statusLabels' => $this->statusLabels(),
+        ]);
     }
 
     public function edit(Lead $lead)
@@ -519,7 +549,18 @@ class LeadController extends Controller
         $this->applyLeadFilters($query, $filters, true);
         $this->applyLeadFilters($summaryQuery, $summaryFilters, true);
 
-        $leads = $query->latest()->take(self::LEADS_PAGE_LIMIT)->get();
+        $sort = in_array($filters['sort'], ['date', 'name', 'email', 'campaign', 'lead_type', 'status', 'follow_up'], true) ? $filters['sort'] : 'date';
+        $direction = $filters['direction'] === 'asc' ? 'asc' : 'desc';
+        match ($sort) {
+            'name' => $query->orderBy('first_name', $direction)->orderBy('last_name', $direction),
+            'email' => $query->orderBy('email', $direction),
+            'campaign' => $query->orderBy('external_campaign_name', $direction)->orderBy('external_campaign_id', $direction),
+            'lead_type' => $query->orderBy('lead_type', $direction),
+            'status' => $query->orderBy('status', $direction),
+            'follow_up' => $query->orderBy('follow_up', $direction),
+            default => $query->orderByRaw("COALESCE(received_at, created_at) {$direction}"),
+        };
+        $leads = $query->orderBy('id', $direction)->take(self::LEADS_PAGE_LIMIT)->get();
         $totalFiltered = (clone $summaryQuery)->count();
 
         return [
@@ -729,6 +770,8 @@ class LeadController extends Controller
             'entry_to' => trim((string) $request->input('entry_to', '')),
             'follow_up_scope' => (string) $request->input('follow_up_scope', ''),
             'summary_scope' => $allowOwnerFilter ? (string) $request->input('summary_scope', '') : '',
+            'sort' => (string) $request->input('sort', 'date'),
+            'direction' => (string) $request->input('direction', 'desc'),
         ];
     }
 

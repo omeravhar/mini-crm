@@ -10,6 +10,7 @@
         'meta' => url('/webhooks/meta'),
         'google' => url('/webhooks/google/WEBHOOK_KEY'),
         'tiktok' => url('/webhooks/tiktok/WEBHOOK_KEY'),
+        'yad2' => url('/webhooks/yad2/WEBHOOK_KEY'),
         'generic' => url('/webhooks/generic/WEBHOOK_KEY'),
     ];
     $metaFormsLibraryUrl = 'https://business.facebook.com/latest/instant_forms/forms';
@@ -163,7 +164,7 @@
                                     @endforeach
                                 </select>
                                 {{ $renderFieldHelp('platform') }}
-                                <div class="form-text">{!! __('Facebook ו-Instagram משתמשים ב-<span class="font-monospace">meta</span>, Google Ads Lead Forms משתמש ב-<span class="font-monospace">google</span>, ו-TikTok משתמש ב-<span class="font-monospace">tiktok</span>.') !!}</div>
+                                <div class="form-text">{!! __('Facebook ו-Instagram משתמשים ב-<span class="font-monospace">meta</span>, Google Ads ב-<span class="font-monospace">google</span>, TikTok ב-<span class="font-monospace">tiktok</span>, יד2 ב-<span class="font-monospace">yad2</span>.') !!}</div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="integration_status">{{ __('סטטוס') }}</label>
@@ -190,7 +191,7 @@
                                 {{ $renderFieldHelp('external_page_id') }}
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="integration_access_token">Access Token</label>
+                                <label class="form-label" for="integration_access_token">Access Token / Webhook Token</label>
                                 <textarea class="form-control" id="integration_access_token" name="access_token" rows="2">{{ old('access_token') }}</textarea>
                                 {{ $renderFieldHelp('access_token') }}
                             </div>
@@ -220,6 +221,7 @@
                                     <div class="small mb-1">Meta / Facebook / Instagram: <span class="font-monospace">{{ $webhookExamples['meta'] }}</span></div>
                                     <div class="small mb-1">Google Ads Lead Forms: <span class="font-monospace">{{ $webhookExamples['google'] }}</span></div>
                                     <div class="small mb-1">TikTok: <span class="font-monospace">{{ $webhookExamples['tiktok'] }}</span></div>
+                                    <div class="small mb-1">יד2: <span class="font-monospace">{{ $webhookExamples['yad2'] }}</span></div>
                                     <div class="small mb-2">Generic: <span class="font-monospace">{{ $webhookExamples['generic'] }}</span></div>
                                     <div class="small text-muted">{!! __('ב-Meta / Facebook / Instagram משתמשים ב-<span class="font-monospace">/webhooks/meta</span> אחד משותף, והמערכת מנתבת פנימית לפי Page ID ו-Form ID. ב-Google משתמשים ב-<span class="font-monospace">/webhooks/google/...</span>, ולטיקטוק ב-<span class="font-monospace">/webhooks/tiktok/...</span>.') !!}</div>
                                 </div>
@@ -248,6 +250,7 @@
                     'meta' => route('webhooks.meta.shared.receive'),
                     'google' => route('webhooks.google.receive', ['integration' => $integration->webhook_key]),
                     'tiktok' => route('webhooks.tiktok.receive', ['integration' => $integration->webhook_key]),
+                    'yad2' => route('webhooks.yad2.receive', ['integration' => $integration->webhook_key]),
                     default => route('webhooks.generic.receive', ['integration' => $integration->webhook_key]),
                 };
                 $verifyUrl = $integration->platform === 'meta'

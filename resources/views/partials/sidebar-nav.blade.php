@@ -5,6 +5,9 @@
     <a class="nav-link @if(request()->routeIs('leads.my')) active @endif" href="{{ route('leads.my') }}">
         <i class="bi bi-tags me-2"></i>{{ __('הלידים שלי') }}
     </a>
+    <a class="nav-link @if(request()->routeIs('leads.kanban')) active @endif" href="{{ route('leads.kanban') }}">
+        <i class="bi bi-kanban me-2"></i>Pipeline
+    </a>
     <a class="nav-link @if(request()->routeIs('customers.*')) active @endif" href="{{ route('customers.index') }}">
         <i class="bi bi-people me-2"></i>{{ __('לקוחות') }}
     </a>

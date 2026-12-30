@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('pageTitle', config('app.name', 'EasyCRM'))</title>
-    <link rel="icon" href="{{ asset('assets/img/easycrm-mark.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('assets/img/forward-logo.jpeg') }}" type="image/jpeg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap{{ $dir === 'rtl' ? '.rtl' : '' }}.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -492,7 +492,7 @@
     @php
         $appName = config('app.name', 'EasyCRM');
         $appSlogan = config('app.slogan', 'Exactly What You Need');
-        $appLogo = asset('assets/img/easycrm-logo.svg');
+        $appLogo = asset('assets/img/forward-logo.jpeg');
         $roleLabels = [
             'admin' => __('מנהל'),
             'editor' => __('עורך'),
@@ -515,6 +515,7 @@
                     <img class="app-brand__logo" src="{{ $appLogo }}" alt="{{ $appName }}">
                 </a>
             </div>
+            @yield('topHeaderContent')
             <div class="d-flex align-items-center gap-2 gap-lg-3 text-white navbar-user order-1">
                 <div class="dropdown">
                     <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">

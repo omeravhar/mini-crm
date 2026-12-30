@@ -29,6 +29,22 @@
         $filters['follow_up_scope'] ?? '',
         $filters['summary_scope'] ?? '',
     ])->filter(fn ($value) => filled($value))->count();
+    $summaryBaseFilters = collect($filters ?? [])
+        ->except('summary_scope')
+        ->filter(fn ($value) => filled($value))
+        ->all();
+    $summaryCardUrl = function (?string $scope = null) use ($summaryBaseFilters): string {
+        $query = $summaryBaseFilters;
+        if ($scope === 'unassigned') {
+            unset($query['owner_id']);
+        }
+        if (filled($scope)) {
+            $query['summary_scope'] = $scope;
+        }
+        $queryString = http_build_query($query);
+        return $queryString !== '' ? route('admin.leads.index') . '?' . $queryString : route('admin.leads.index');
+    };
+    $summaryScope = $filters['summary_scope'] ?? '';
 @endphp
 
 @section('pageTitle', __('כל הלידים'))
@@ -149,6 +165,11 @@
     <form method="POST" action="{{ route('admin.leads.bulk-assign') }}" class="card shadow-sm border-0 admin-leads-bulk-bar" data-bulk-assign-form>
         @csrf
         <div class="card-body">
+            <div class="admin-leads-summary admin-leads-summary--compact" aria-label="{{ __('סטטיסטיקות לידים') }}">
+                <a class="admin-leads-summary__link @if($summaryScope === '') is-active @endif" href="{{ $summaryCardUrl() }}" @if($summaryScope === '') aria-current="page" @endif><span>{{ __('סה"כ לידים') }}</span><strong>{{ number_format((int) ($leadSummary['total'] ?? 0)) }}</strong></a>
+                <a class="admin-leads-summary__link @if($summaryScope === 'unassigned') is-active @endif" href="{{ $summaryCardUrl('unassigned') }}" @if($summaryScope === 'unassigned') aria-current="page" @endif><span>{{ __('ללא שיוך') }}</span><strong>{{ number_format((int) ($leadSummary['unassigned'] ?? 0)) }}</strong></a>
+                <a class="admin-leads-summary__link @if($summaryScope === 'converted') is-active @endif" href="{{ $summaryCardUrl('converted') }}" @if($summaryScope === 'converted') aria-current="page" @endif><span>{{ __('הומרו ללקוחות') }}</span><strong>{{ number_format((int) ($leadSummary['converted'] ?? 0)) }}</strong></a>
+            </div>
             <div class="admin-leads-bulk-bar__grid">
                 <div class="admin-leads-bulk-bar__summary">
                     <div class="fw-semibold">{{ __('שיוך מרובה') }}</div>
@@ -189,6 +210,183 @@
         .all-leads-page-header .page-header-bar {
             margin-bottom: 0.45rem;
             padding-right: 0.3rem;
+        }
+
+        .all-leads-top-header {
+            min-width: 0;
+        }
+
+        .all-leads-top-header__title {
+            min-width: 0;
+            color: #fff;
+            text-align: right;
+        }
+
+        .all-leads-top-header__title h1 {
+            font-size: 1.35rem;
+            line-height: 1.1;
+        }
+
+        .all-leads-top-header__title div {
+            color: rgba(255, 255, 255, .68);
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+        .all-leads-page-header > .page-header-bar {
+            display: flex !important;
+            min-height: 0;
+        }
+
+        .all-leads-page-header > .page-header-bar .h3 {
+            margin-bottom: 0 !important;
+            font-size: 1.45rem;
+            line-height: 1.05;
+        }
+
+        .all-leads-page-header > .page-header-bar .text-muted {
+            font-size: .72rem;
+            line-height: 1.1;
+        }
+
+        .all-leads-page-header > .page-header-bar .page-actions .btn {
+            min-height: 2rem;
+            padding: .25rem .65rem;
+            font-size: .78rem;
+        }
+
+        .all-leads-page-header > .page-header-bar {
+            min-height: 3.2rem;
+            margin-bottom: .2rem !important;
+            padding-block: 0 !important;
+            gap: .35rem 1rem;
+        }
+
+        .all-leads-page-header > .page-header-bar .h3 {
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .all-leads-page-header > .page-header-bar .text-muted {
+            margin-top: .1rem;
+            font-size: .62rem;
+            line-height: 1;
+        }
+
+        .all-leads-page-header > .page-header-bar .page-actions {
+            gap: .3rem !important;
+        }
+
+        .all-leads-page-header > .page-header-bar .page-actions .btn {
+            min-height: 1.7rem;
+            padding: .12rem .5rem;
+            font-size: .68rem;
+            line-height: 1.1;
+        }
+
+        @media (min-width: 992px) {
+            .all-leads-page-header {
+                margin-top: -1.15rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar {
+                margin-top: -0.15rem;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card {
+                padding: 6px;
+                border-radius: 10px;
+            }
+
+            .all-leads-page-header .admin-leads-filter__grid {
+                gap: 3px 5px;
+                margin-bottom: 4px;
+            }
+
+            .all-leads-page-header .admin-leads-filter .filter-col {
+                gap: 2px;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-label {
+                font-size: 9px;
+                line-height: 1;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-control,
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-select {
+                min-height: 28px;
+                height: 28px;
+                padding: 0 8px;
+                border-radius: 7px;
+                font-size: 10px;
+            }
+
+            .all-leads-page-header .children-filters-footer {
+                padding-top: 4px;
+                gap: 4px 6px;
+            }
+
+            .all-leads-page-header .children-filters-footer .btn {
+                min-height: 28px;
+                padding: 0 9px;
+                border-radius: 7px;
+                font-size: 10px;
+            }
+
+            .all-leads-page-header .active-filters-box {
+                min-height: 32px;
+                padding: 4px 7px;
+                gap: 4px;
+                border-radius: 7px;
+            }
+
+            .all-leads-page-header .active-filters-box strong {
+                font-size: 9px;
+            }
+
+            .all-leads-page-header .active-filters-count {
+                font-size: 13px;
+            }
+
+            .all-leads-page-header .active-filters-icon {
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                font-size: 9px;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar .card-body {
+                padding: .2rem .4rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact {
+                gap: .15rem;
+                margin-bottom: .15rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact .admin-leads-summary__link {
+                min-height: 1.35rem;
+                padding: .05rem .3rem;
+                border-radius: .35rem;
+                font-size: .6rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact strong {
+                font-size: .66rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__owner .form-select,
+            .all-leads-page-header .admin-leads-bulk-bar__actions .btn {
+                min-height: 1.45rem;
+                height: 1.45rem;
+                padding-block: .05rem;
+                font-size: .64rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__owner .form-label,
+            .all-leads-page-header .admin-leads-bulk-bar__feedback {
+                font-size: .6rem;
+            }
         }
 
         .all-leads-page-header .admin-leads-filter.children-filters-card {
@@ -284,6 +482,68 @@
 
         .all-leads-page-header .admin-leads-bulk-bar .card-body {
             padding: 0.45rem 0.7rem 0.4rem;
+        }
+
+        .all-leads-page-header .admin-leads-summary--compact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .all-leads-page-header .admin-leads-summary--compact .admin-leads-summary__link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: 1.75rem;
+            padding: 0.18rem 0.55rem;
+            border: 1px solid #dbe3f0;
+            border-radius: 0.5rem;
+            background: #fff;
+            color: #475569;
+            font-size: 0.74rem;
+            text-decoration: none;
+        }
+
+        .all-leads-page-header .admin-leads-summary--compact .admin-leads-summary__link:hover,
+        .all-leads-page-header .admin-leads-summary--compact .admin-leads-summary__link.is-active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .all-leads-page-header .admin-leads-summary--compact strong {
+            font-size: 0.82rem;
+        }
+
+        .all-leads-page .lead-sortable-header {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color .15s ease, color .15s ease;
+        }
+
+        .all-leads-page .lead-sortable-header:hover {
+            background: #eef4ff;
+            color: #2563eb;
+        }
+
+        .all-leads-page .lead-sortable-header:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: -2px;
+            background: #eef4ff;
+        }
+
+        .all-leads-page .lead-sortable-header::after {
+            content: '↕';
+            display: inline-block;
+            margin-inline-start: .3rem;
+            color: #94a3b8;
+            font-size: .75em;
+        }
+
+        .all-leads-page #adminLeadsContent > .admin-leads-summary {
+            display: none;
         }
 
         .all-leads-page-header .admin-leads-bulk-bar__grid {
@@ -740,6 +1000,14 @@
         }
 
         @media (max-width: 991.98px) {
+            .all-leads-top-header__title div {
+                display: none;
+            }
+
+            .all-leads-top-header__title h1 {
+                font-size: 1.05rem;
+            }
+
             .all-leads-page-header .admin-leads-filter__grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -779,6 +1047,116 @@
             .all-leads-page .admin-leads-summary > [class*="col-"] > .card:not(.admin-leads-summary__card--leads) > .card-body {
                 min-height: 84px;
                 padding: 0.7rem 0.85rem;
+            }
+        }
+        /* Compact desktop layout for the leads management header. */
+        @media (min-width: 992px) {
+            .all-leads-page-header .admin-leads-bulk-bar .card-body {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                column-gap: 1rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                justify-content: flex-start;
+                margin-bottom: 0.2rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__grid {
+                grid-column: 1;
+                grid-row: 2;
+                grid-template-columns: auto minmax(9rem, 11rem) auto;
+                align-items: center;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__feedback {
+                grid-column: 2;
+                grid-row: 2;
+                margin: 0 !important;
+                align-self: center;
+                text-align: right;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar [data-bulk-selected-inputs] {
+                grid-column: 1 / -1;
+                grid-row: 3;
+            }
+
+            .all-leads-page-header .page-header-bar {
+                margin-bottom: 0.3rem;
+                padding-block: 0.15rem;
+                gap: 0.5rem 0.8rem;
+            }
+
+            .all-leads-page-header .page-header-bar .h3 {
+                margin-bottom: 0.1rem !important;
+                font-size: 1.65rem;
+                line-height: 1.1;
+            }
+
+            .all-leads-page-header .page-header-bar .text-muted {
+                font-size: 0.78rem;
+                line-height: 1.15;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card {
+                padding: 10px;
+                margin-bottom: 0.45rem !important;
+                border-radius: 14px;
+            }
+
+            .all-leads-page-header .admin-leads-filter__grid {
+                gap: 6px 8px;
+                margin-bottom: 7px;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-label {
+                font-size: 11px;
+                line-height: 1;
+            }
+
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-control,
+            .all-leads-page-header .admin-leads-filter.children-filters-card .form-select {
+                min-height: 34px;
+                padding-block: 0.15rem;
+                font-size: 12px;
+            }
+
+            .all-leads-page-header .children-filters-footer {
+                padding-top: 6px;
+                gap: 6px 8px;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar .card-body {
+                padding: 0.28rem 0.55rem 0.3rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact {
+                gap: 0.25rem;
+                margin-bottom: 0.25rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact .admin-leads-summary__link {
+                min-height: 1.55rem;
+                padding: 0.1rem 0.45rem;
+                font-size: 0.68rem;
+            }
+
+            .all-leads-page-header .admin-leads-summary--compact strong {
+                font-size: 0.75rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__grid {
+                gap: 0.2rem 0.45rem;
+                margin-top: -0.2rem;
+            }
+
+            .all-leads-page-header .admin-leads-bulk-bar__feedback {
+                margin-top: 0 !important;
+                line-height: 1.05;
             }
         }
     </style>
@@ -1238,6 +1616,65 @@
             window.addEventListener('beforeunload', () => {
                 window.clearInterval(intervalId);
             }, { once: true });
+        })();
+    </script>
+    <script>
+        (() => {
+            const sortFields = [
+                ['שם', 'name'], ['דוא', 'email'], ['תאריך', 'date'],
+                ['קמפיין', 'campaign'], ['סוג ליד', 'lead_type'],
+                ['סטטוס', 'status'], ['מעקב', 'follow_up'],
+            ];
+            document.querySelectorAll('.lead-management-table thead th').forEach((header) => {
+                const label = header.textContent.trim();
+                const match = sortFields.find(([text]) => label.includes(text));
+                if (!match) return;
+                header.classList.add('lead-sortable-header');
+                header.dataset.sortBound = '1';
+                header.setAttribute('role', 'button');
+                header.setAttribute('tabindex', '0');
+                header.setAttribute('title', 'לחץ למיון עולה או יורד');
+                header.addEventListener('click', () => {
+                    const url = new URL(window.location.href);
+                    const sameField = url.searchParams.get('sort') === match[1];
+                    url.searchParams.set('sort', match[1]);
+                    url.searchParams.set('direction', sameField && url.searchParams.get('direction') === 'asc' ? 'desc' : 'asc');
+                    window.location.href = url.toString();
+                });
+                header.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        header.click();
+                    }
+                });
+            });
+
+            const decorateSortableHeaders = () => {
+                document.querySelectorAll('.lead-management-table thead th').forEach((header) => {
+                    const label = header.textContent.trim();
+                    if (sortFields.some(([text]) => label.includes(text))) {
+                        header.classList.add('lead-sortable-header');
+                    }
+                });
+            };
+
+            const sortHeaderObserver = new MutationObserver(decorateSortableHeaders);
+            const leadsContainer = document.getElementById('adminLeadsContent');
+            if (leadsContainer) {
+                sortHeaderObserver.observe(leadsContainer, { childList: true, subtree: true });
+                leadsContainer.addEventListener('click', (event) => {
+                    const header = event.target.closest('.lead-sortable-header');
+                    if (!header || header.dataset.sortBound === '1') return;
+                    const label = header.textContent.trim();
+                    const match = sortFields.find(([text]) => label.includes(text));
+                    if (!match) return;
+                    const url = new URL(window.location.href);
+                    const sameField = url.searchParams.get('sort') === match[1];
+                    url.searchParams.set('sort', match[1]);
+                    url.searchParams.set('direction', sameField && url.searchParams.get('direction') === 'asc' ? 'desc' : 'asc');
+                    window.location.href = url.toString();
+                });
+            }
         })();
     </script>
 @endpush

@@ -206,6 +206,7 @@ class IntegrationController extends Controller
             'meta' => 'Meta / Facebook / Instagram',
             'google' => 'Google Ads Lead Forms',
             'tiktok' => 'TikTok',
+            'yad2' => 'יד2 (Yad2)',
             'generic' => __('Webhook חיצוני כללי'),
         ];
     }
@@ -272,6 +273,7 @@ class IntegrationController extends Controller
             'meta' => $this->metaWebhookResolver()->receiveUrl(),
             'google' => route('webhooks.google.receive', ['integration' => $integration->webhook_key]),
             'tiktok' => route('webhooks.tiktok.receive', ['integration' => $integration->webhook_key]),
+            'yad2' => route('webhooks.yad2.receive', ['integration' => $integration->webhook_key]),
             default => route('webhooks.generic.receive', ['integration' => $integration->webhook_key]),
         };
     }

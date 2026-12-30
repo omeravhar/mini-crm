@@ -106,6 +106,11 @@ class LeadStatus extends Model
             ->all();
     }
 
+    public static function statusRowsForDisplay()
+    {
+        return self::statusRows();
+    }
+
     public static function values(): array
     {
         return array_keys(self::labels());

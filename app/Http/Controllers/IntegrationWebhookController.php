@@ -114,9 +114,26 @@ class IntegrationWebhookController extends Controller
         return $this->receive($request, $integration, 'tiktok');
     }
 
+    public function yad2Receive(Request $request, Integration $integration): JsonResponse
+    {
+        abort_unless($integration->platform === 'yad2' && $integration->status === 'active', 404);
+
+        if (! $this->tokenMatches($integration, $request)) {
+            $this->logRejectedWebhook($request, 'yad2', $integration, 'Yad2 webhook rejected: invalid token.');
+            return response()->json(['message' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
+        }
+
+        return $this->receive($request, $integration, 'yad2', Response::HTTP_OK, ['ok' => true, 'status' => 'success']);
+    }
+
     public function genericReceive(Request $request, Integration $integration): JsonResponse
     {
         abort_unless($integration->platform === 'generic' && $integration->status === 'active', 404);
+
+        if (! $this->tokenMatches($integration, $request)) {
+            $this->logRejectedWebhook($request, 'generic', $integration, 'Generic webhook rejected: invalid token.');
+            return response()->json(['message' => 'Invalid token.'], Response::HTTP_FORBIDDEN);
+        }
 
         return $this->receive($request, $integration, 'generic', Response::HTTP_OK, [
             'ok' => true,
@@ -269,6 +286,20 @@ class IntegrationWebhookController extends Controller
         return is_string($providedKey)
             && $providedKey !== ''
             && hash_equals($integration->webhook_secret, $providedKey);
+    }
+
+    private function tokenMatches(Integration $integration, Request $request): bool
+    {
+        if (! filled($integration->access_token)) {
+            return true;
+        }
+
+        $authorization = (string) $request->header('Authorization');
+        $provided = preg_match('/^Bearer\s+(.+)$/i', $authorization, $matches)
+            ? $matches[1]
+            : ($request->header('X-API-Token') ?: $request->header('X-Webhook-Token') ?: $request->query('token'));
+
+        return is_string($provided) && $provided !== '' && hash_equals($integration->access_token, $provided);
     }
 
     private function extractGoogleKey(array $payload): ?string

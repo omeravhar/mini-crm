@@ -54,7 +54,7 @@ class ProcessWebhookEvent implements ShouldQueue
 
             $mapping = $this->resolveFormMapping($event, $externalFormId);
 
-            if (! $normalizedLead && $event->platform === 'generic' && $payload !== []) {
+            if (! $normalizedLead && in_array($event->platform, ['generic', 'yad2'], true) && $payload !== []) {
                 $normalizedLead = $payload;
             }
 

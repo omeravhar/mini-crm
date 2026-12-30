@@ -6,6 +6,7 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthActivityLogController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DataDeletionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\IntegrationWebhookController;
@@ -23,6 +24,7 @@ Route::withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken
     Route::post('/webhooks/meta/{integration}', [IntegrationWebhookController::class, 'metaReceive'])->name('webhooks.meta.receive');
     Route::post('/webhooks/google/{integration:webhook_key}', [IntegrationWebhookController::class, 'googleReceive'])->name('webhooks.google.receive');
     Route::post('/webhooks/tiktok/{integration:webhook_key}', [IntegrationWebhookController::class, 'tiktokReceive'])->name('webhooks.tiktok.receive');
+    Route::post('/webhooks/yad2/{integration:webhook_key}', [IntegrationWebhookController::class, 'yad2Receive'])->name('webhooks.yad2.receive');
     Route::post('/webhooks/generic/{integration:webhook_key}', [IntegrationWebhookController::class, 'genericReceive'])->name('webhooks.generic.receive');
 });
 
@@ -31,11 +33,15 @@ Route::get('/login', [AuthSessionController::class, 'showLogin'])->name('login')
 Route::post('/login', [AuthSessionController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthSessionController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+Route::get('/data-deletion', [DataDeletionController::class, 'create'])->name('data-deletion.create');
+Route::post('/data-deletion', [DataDeletionController::class, 'store'])->name('data-deletion.store');
 
 Route::middleware('auth')->group(function () {
     Route::get('/main', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/myLeads', [LeadController::class, 'myLeads'])->name('leads.my');
+    Route::get('/pipeline', [LeadController::class, 'kanban'])->name('leads.kanban');
     Route::get('/leads/archive', [LeadController::class, 'archive'])->name('leads.archive');
+    Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
     Route::get('/leads/{lead}/edit', [LeadController::class, 'edit'])->name('leads.edit');
     Route::put('/leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
     Route::post('/leads/{lead}/quick-update', [LeadController::class, 'quickUpdate'])->name('leads.quick-update');

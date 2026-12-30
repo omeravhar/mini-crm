@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('כניסה ל-:app', ['app' => config('app.name', 'EasyCRM')]) }}</title>
-    <link rel="icon" href="{{ asset('assets/img/easycrm-mark.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('assets/img/forward-logo.jpeg') }}" type="image/jpeg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap{{ $dir === 'rtl' ? '.rtl' : '' }}.min.css" rel="stylesheet" crossorigin="anonymous">
     <style>
         body {
@@ -47,7 +47,7 @@
 </head>
 @php
     $appName = config('app.name', 'EasyCRM');
-    $appLogo = asset('assets/img/easycrm-logo.svg');
+    $appLogo = asset('assets/img/forward-logo.jpeg');
 @endphp
 <body class="d-flex align-items-center justify-content-center">
     <div>
